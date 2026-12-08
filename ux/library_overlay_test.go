@@ -495,6 +495,8 @@ func TestLibraryOverlayPinKeepsStateAndPersists(t *testing.T) {
 		c.Equal(shell.column.FrameRect().Right(), o.FrameRect().X, "the library is beside the documents")
 		c.True(o.FrameRect().Width <= pinnedLibraryWidth, "at a fixed width")
 		c.True(shell.column.FrameRect().Width > 0, "the documents keep the rest")
+		c.Equal(o.resultScroll.ContentView().FrameRect().Width, o.results.FrameRect().Width,
+			"the results fit the narrower strip, so long paths never need horizontal scrolling")
 	})
 	c.Equal(before, state(), "pinning keeps the query, filters, selection and scrolling")
 
@@ -578,4 +580,21 @@ func selectOverlayResult(o *libraryOverlay, name string) {
 			return
 		}
 	}
+}
+
+// TestFitText checks that text too wide for its space is shortened with an ellipsis at the chosen end, and that text
+// which fits is left alone.
+func TestFitText(t *testing.T) {
+	c := check.New(t)
+	font := unison.LabelFont
+	text := "Master Library / Some Folder / Another Folder / Ninja Weapons.eqp"
+	c.Equal(text, fitText(font, text, font.SimpleWidth(text), true))
+	width := font.SimpleWidth(text) / 2
+	tail := fitText(font, text, width, true)
+	c.True(strings.HasPrefix(tail, "…") && strings.HasSuffix(tail, "Ninja Weapons.eqp"), tail)
+	c.True(font.SimpleWidth(tail) <= width)
+	head := fitText(font, text, width, false)
+	c.True(strings.HasPrefix(head, "Master Library") && strings.HasSuffix(head, "…"), head)
+	c.True(font.SimpleWidth(head) <= width)
+	c.Equal("…", fitText(font, text, 0, true), "nothing at all fits")
 }

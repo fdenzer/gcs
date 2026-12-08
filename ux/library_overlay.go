@@ -338,7 +338,7 @@ func (o *libraryOverlay) createBody() {
 	o.results.Accessibility.Name = i18n.Text("Library search results")
 	o.installResultDrag()
 	o.resultScroll = unison.NewScrollPanel()
-	o.resultScroll.SetContent(o.results, behavior.Fill, behavior.Fill)
+	o.resultScroll.SetContent(o.results, behavior.Follow, behavior.Fill)
 	o.resultScroll.SetLayoutData(&unison.FlexLayoutData{
 		HAlign:   align.Fill,
 		VAlign:   align.Fill,

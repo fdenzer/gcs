@@ -15,7 +15,6 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/fonts"
 	"github.com/richardwilkes/toolbox/v2/geom"
 	"github.com/richardwilkes/toolbox/v2/i18n"
-	"github.com/richardwilkes/toolbox/v2/xstrings"
 	"github.com/richardwilkes/unison"
 	"github.com/richardwilkes/unison/enums/align"
 	"github.com/richardwilkes/unison/enums/behavior"
@@ -46,9 +45,8 @@ func (f *overlayCellFactory) CreateCell(_ unison.Paneler, element any, _ int, fo
 		Bottom: unison.StdVSpacing,
 		Right:  unison.StdHSpacing,
 	}))
-	name := unison.NewLabel()
+	name := newFittedLabel(result.name, false)
 	name.OnBackgroundInk = foreground
-	name.SetTitle(xstrings.Truncate(result.name, 90, true))
 	name.SetLayoutData(&unison.FlexLayoutData{HAlign: align.Fill, HGrab: true, MinSize: geom.NewSize(20, 0)})
 	cell.AddChild(name)
 	kind := unison.NewLabel()
@@ -56,13 +54,55 @@ func (f *overlayCellFactory) CreateCell(_ unison.Paneler, element any, _ int, fo
 	kind.Font = fonts.FieldSecondary
 	kind.SetTitle(result.kindLabel())
 	cell.AddChild(kind)
-	source := unison.NewLabel()
+	source := newFittedLabel(result.sourcePath(), true)
 	source.OnBackgroundInk = foreground
 	source.Font = fonts.FieldSecondary
-	source.SetTitle(xstrings.Truncate(result.sourcePath(), 110, true))
 	source.SetLayoutData(&unison.FlexLayoutData{HSpan: 2, HAlign: align.Fill, HGrab: true, MinSize: geom.NewSize(20, 0)})
 	cell.AddChild(source)
 	return cell
+}
+
+// newFittedLabel returns a label that asks for no more width than it is given and, when its text doesn't fit, shortens
+// it with an ellipsis: at the start when keepEnd is true, so that the end of a path stays visible, otherwise at the end.
+func newFittedLabel(text string, keepEnd bool) *unison.Label {
+	label := unison.NewLabel()
+	label.SetTitle(text)
+	label.SetSizer(func(hint geom.Size) (minSize, prefSize, maxSize geom.Size) {
+		minSize, prefSize, maxSize = label.DefaultSizes(hint)
+		minSize.Width, prefSize.Width = 0, 0
+		return minSize, prefSize, maxSize
+	})
+	label.DrawCallback = func(canvas *unison.Canvas, _ geom.Rect) {
+		rect := label.ContentRect(false)
+		fitted := unison.NewText(fitText(label.Font, text, rect.Width, keepEnd), &label.TextDecoration)
+		unison.DrawLabel(canvas, rect, label.HAlign, label.VAlign, label.Font, fitted, label.OnBackgroundInk,
+			label.BackgroundInk, label.Drawable, label.Side, label.Gap, !label.Enabled())
+	}
+	return label
+}
+
+// fitText returns text, or as much of it as fits within width with an ellipsis in place of the rest.
+func fitText(font unison.Font, text string, width float32, keepEnd bool) string {
+	if font.SimpleWidth(text) <= width {
+		return text
+	}
+	runes := []rune(text)
+	candidate := func(keep int) string {
+		if keepEnd {
+			return "…" + string(runes[len(runes)-keep:])
+		}
+		return string(runes[:keep]) + "…"
+	}
+	lo, hi := 0, len(runes)-1
+	for lo < hi {
+		mid := (lo + hi + 1) / 2
+		if font.SimpleWidth(candidate(mid)) <= width {
+			lo = mid
+		} else {
+			hi = mid - 1
+		}
+	}
+	return candidate(lo)
 }
 
 // overlayDetailsPane describes the selected result and offers what can be done with it.
