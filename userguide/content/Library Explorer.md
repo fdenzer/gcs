@@ -38,8 +38,10 @@ field, use the arrow keys to select a result.
   [Page References](Page%20References).
 - **Add to sheet** copies an entry and anything it contains to the active character sheet or template. The library
   stays open with the same query. From the search field, press **Return** to add the selected entry.
-- **Edit…** opens the item’s source list and its editor as tabs. To keep custom changes to Master Library content,
-  copy the list or entry to the User Library first and edit that copy.
+- **Edit…** opens the item’s list and its editor as tabs. An item from the Master Library, or any library other than
+  the User Library, is edited in the User Library’s copy of its file, at the same folder path, so library updates
+  never overwrite your changes. GCS makes that copy the first time you edit an item from the file, and edits the
+  existing copy after that.
 - **Open file** opens the entire source file in a tab. Press **Return** from the search field when a file result is
   selected to open it.
 

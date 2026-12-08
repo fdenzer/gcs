@@ -129,7 +129,7 @@ func newOverlayDetailsPane(o *libraryOverlay) *overlayDetailsPane {
 	buttons.AddChild(p.addButton)
 	p.editButton = unison.NewButton()
 	p.editButton.SetTitle(i18n.Text("Edit…"))
-	p.editButton.Tooltip = newWrappedTooltip(i18n.Text("Edit this item in its file, as a tab. Master Library edits are lost on update."))
+	p.editButton.Tooltip = newWrappedTooltip(i18n.Text("Edit this item as a tab, in the User Library’s copy of its file, so library updates keep your changes."))
 	p.editButton.ClickCallback = func() { o.editItem(p.current) }
 	buttons.AddChild(p.editButton)
 	p.openButton = unison.NewButton()

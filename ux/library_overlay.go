@@ -10,8 +10,11 @@
 package ux
 
 import (
+	"errors"
+	"io/fs"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -722,20 +725,64 @@ func (o *libraryOverlay) openFile(result *overlayResult) {
 	OpenFile(result.file.fullPath, gurps.PageInfo{})
 }
 
-// editItem opens the item in the editor of its list file, as a tab, and closes the overlay, unless it is pinned.
+// editItem opens the item in the editor of its list file, as a tab, and closes the overlay, unless it is pinned. An item
+// from any library but the User Library is edited in the User Library's copy of its file, made at the same relative
+// path when there is none yet, so that the changes survive library updates.
 func (o *libraryOverlay) editItem(result *overlayResult) {
 	if result == nil || result.isFile() {
 		return
 	}
-	doc, err := o.document(result)
+	fullPath, copied, err := userLibraryCopy(&result.file)
 	if err != nil {
-		o.updateStatus(i18n.Text("Unable to read %s", path.Base(result.file.Path)))
+		o.updateStatus(i18n.Text("Unable to copy %s to the User Library", path.Base(result.file.Path)))
+		return
+	}
+	doc, err := loadOverlayDocument(result.file.kindKey, fullPath, result.file.LibraryFile)
+	if err != nil {
+		o.updateStatus(i18n.Text("Unable to read %s", path.Base(fullPath)))
 		return
 	}
 	o.shell.makeRoomForDocuments()
-	if d, _ := OpenFile(result.file.fullPath, gurps.PageInfo{}); d != nil {
-		doc.showEditor(d, result.id)
+	d, _ := OpenFile(fullPath, gurps.PageInfo{})
+	if d == nil {
+		return
 	}
+	switch {
+	case !doc.showEditor(d, result.id):
+		o.updateStatus(i18n.Text("The User Library copy of %s has no “%s”", path.Base(fullPath),
+			xstrings.Truncate(result.name, 40, true)))
+	case copied:
+		o.updateStatus(i18n.Text("Copied %s to the User Library to edit it", path.Base(fullPath)))
+	}
+}
+
+// userLibraryCopy returns the path of the file to edit the library file in: the file itself when it is in the User
+// Library, otherwise the User Library's copy at the same relative path, copying the file there when there is none yet.
+// copied is true if it made the copy.
+func userLibraryCopy(file *overlayFile) (fullPath string, copied bool, err error) {
+	libs := gurps.GlobalSettings().Libraries
+	user := libs.User()
+	if lib := libs.Lookup(file.Library); lib == nil || lib == user {
+		return file.fullPath, false, nil
+	}
+	fullPath = filepath.Join(user.Path(true), filepath.FromSlash(file.Path))
+	if _, err = os.Stat(fullPath); err == nil {
+		return fullPath, false, nil
+	}
+	if !errors.Is(err, fs.ErrNotExist) {
+		return "", false, err
+	}
+	var data []byte
+	if data, err = os.ReadFile(file.fullPath); err != nil {
+		return "", false, err
+	}
+	if err = os.MkdirAll(filepath.Dir(fullPath), 0o750); err != nil {
+		return "", false, err
+	}
+	if err = os.WriteFile(fullPath, data, 0o640); err != nil { //nolint:gosec // G703: a library-relative path in the User Library
+		return "", false, err
+	}
+	return fullPath, true, nil
 }
 
 // overlayLayout puts the card in the middle of the scrim, taking most of the window.

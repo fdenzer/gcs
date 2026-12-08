@@ -367,7 +367,18 @@ func TestLibraryOverlayOpensFilesAndEditorsAsTabs(t *testing.T) {
 	})
 	c.False(open, "editing closes the overlay")
 	c.Equal(1, containers, "an editor never makes a column of its own")
-	c.Equal(3, tabs, "it is a third tab: sheet, list and editor")
+	c.Equal(4, tabs, "the User Library copy of the list and its editor are added: sheet, list, copy and editor")
+
+	// A Master Library item is edited in the User Library's copy of its file, which matches the original.
+	userCopy := filepath.Join(gurps.GlobalSettings().Libraries.User().Path(false), filepath.Base(f.weapons))
+	var copyOpen bool
+	screen.Do(func() { copyOpen = LocateFileBackedDockable(userCopy) != nil })
+	c.True(copyOpen, "the User Library copy is open")
+	original, err := os.ReadFile(f.weapons)
+	c.NoError(err)
+	copied, err := os.ReadFile(userCopy)
+	c.NoError(err)
+	c.Equal(string(original), string(copied))
 	for _, d := range AllDockables() {
 		if fbd, isFile := d.(FileBackedDockable); isFile {
 			uxtest.CloseEditorWithoutPrompt(t, screen, fbd)
