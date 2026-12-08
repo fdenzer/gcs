@@ -96,6 +96,23 @@ func openOverlay(t *testing.T, screen *unison.HeadlessScreen) *libraryOverlay {
 	}
 }
 
+// awaitOverlayIndexed waits for the overlay's index to be built.
+func awaitOverlayIndexed(t *testing.T, screen *unison.HeadlessScreen, o *libraryOverlay) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		var indexing bool
+		screen.Do(func() { indexing = o.indexing })
+		if !indexing {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the library overlay never finished indexing")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
 // searchOverlay sets the overlay's query and returns the names of what it listed.
 func searchOverlay(screen *unison.HeadlessScreen, o *libraryOverlay, query string) []string {
 	var names []string
@@ -306,6 +323,12 @@ func TestLibraryOverlayAddsToSheetAndStaysOpen(t *testing.T) {
 	c.True(open, "the overlay stays open")
 	c.Equal("katana", query, "with its query")
 	c.True(strings.Contains(status, "Added"), "and says what it did: %s", status)
+
+	// The libraries being listed and indexed again in the background keep that message.
+	screen.Do(func() { o.librariesListed() })
+	awaitOverlayIndexed(t, screen, o)
+	screen.Do(func() { status = strings.Join(uxtest.LabelTexts(o.status.AsPanel()), "\n") })
+	c.True(strings.Contains(status, "Added"), "a background refresh keeps the message: %s", status)
 
 	// A second item is found and added at once, a container with the item it holds.
 	searchOverlay(screen, o, "weapons bundle")

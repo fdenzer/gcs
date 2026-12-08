@@ -79,6 +79,7 @@ type libraryOverlay struct {
 	resultScroll *unison.ScrollPanel
 	details      *overlayDetailsPane
 	status       *unison.Label
+	message      string
 	note         *unison.Label
 	index        *overlayIndex
 	documents    map[string]*overlayCachedDocument
@@ -202,7 +203,7 @@ func (o *libraryOverlay) createControls() {
 	o.controls.SetLayout(&unison.FlexLayout{Columns: 5, HSpacing: unison.StdHSpacing})
 	o.controls.SetLayoutData(&unison.FlexLayoutData{HAlign: align.Fill, HGrab: true})
 	o.search = NewSearchField(i18n.Text("Search files and entries in every library…"),
-		func(_, _ *unison.FieldState) { o.runSearch() })
+		func(_, _ *unison.FieldState) { o.queryChanged() })
 	o.searchData = &unison.FlexLayoutData{
 		HAlign:  align.Fill,
 		VAlign:  align.Middle,
@@ -239,7 +240,7 @@ func (o *libraryOverlay) createControls() {
 	}
 	o.kindPopup.SelectIndex(0)
 	o.kindPopup.Tooltip = newWrappedTooltip(i18n.Text("Show only this kind of file or item"))
-	o.kindPopup.SelectionChangedCallback = func(_ *unison.PopupMenu[overlayKindChoice]) { o.runSearch() }
+	o.kindPopup.SelectionChangedCallback = func(_ *unison.PopupMenu[overlayKindChoice]) { o.queryChanged() }
 	o.kindPopup.SetLayoutData(&unison.FlexLayoutData{HAlign: align.Fill, HGrab: true, MinSize: geom.NewSize(60, 0)})
 	o.controls.AddChild(o.kindPopup)
 
@@ -248,7 +249,7 @@ func (o *libraryOverlay) createControls() {
 	o.controls.AddChild(sourceLabel)
 	o.sourcePopup = unison.NewPopupMenu[*overlaySourceChoice]()
 	o.sourcePopup.Tooltip = newWrappedTooltip(i18n.Text("Show only what is in this library, folder or source set"))
-	o.sourcePopup.SelectionChangedCallback = func(_ *unison.PopupMenu[*overlaySourceChoice]) { o.runSearch() }
+	o.sourcePopup.SelectionChangedCallback = func(_ *unison.PopupMenu[*overlaySourceChoice]) { o.queryChanged() }
 	o.fillSourcePopup()
 	o.sourcePopup.SetLayoutData(&unison.FlexLayoutData{HAlign: align.Fill, HGrab: true, MinSize: geom.NewSize(60, 0)})
 	o.controls.AddChild(o.sourcePopup)
@@ -311,7 +312,10 @@ func (o *libraryOverlay) fillSourcePopup() {
 			choose(&overlaySourceChoice{title: i18n.Text("Source set: %s", set.Name), set: set})
 		}
 	}
+	callback := o.sourcePopup.SelectionChangedCallback
+	o.sourcePopup.SelectionChangedCallback = nil // Choosing the same source again is no change by the user
 	o.sourcePopup.Select(selected)
+	o.sourcePopup.SelectionChangedCallback = callback
 }
 
 // createBody builds the area under the controls, which shows the results with the details of the selected one, or the
@@ -531,6 +535,12 @@ func (o *libraryOverlay) librariesListed() {
 	o.refreshIndex()
 }
 
+// queryChanged runs the search the user changed the query or a filter for, dropping the message of what was last done.
+func (o *libraryOverlay) queryChanged() {
+	o.message = ""
+	o.runSearch()
+}
+
 // runSearch finds what the query and the filters ask for and lists it, keeping the selected result when it is still
 // among them.
 func (o *libraryOverlay) runSearch() {
@@ -597,8 +607,13 @@ func (o *libraryOverlay) moveSelection(delta int) {
 	o.selectionChanged()
 }
 
-// updateStatus tells how many results there are, or the message when given one.
+// updateStatus tells how many results there are, after the message when given one. The message is kept until the
+// query or a filter is changed, so that the libraries being indexed again in the background does not drop it.
 func (o *libraryOverlay) updateStatus(message string) {
+	if message != "" {
+		o.message = message
+	}
+	message = o.message
 	var text string
 	switch {
 	case o.indexing && !o.listingSeen:
