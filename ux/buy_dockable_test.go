@@ -1317,6 +1317,7 @@ func TestBuySelectedEquipmentCommand(t *testing.T) {
 		entity.Recalculate()
 		sheet.Rebuild(true)
 	})
+	screen.Do(func() { ActivateDockable(unison.Ancestor[unison.Dockable](library)) }) // The sheet opened in front.
 	screen.Click(cellScreenPoint(t, screen, wnd, library, 0, gurps.EquipmentDescriptionColumn))
 	screen.KeyPress(unison.KeyF10, mod.Shift)
 	titles := contextMenuTitles(t, screen, wnd)
@@ -1348,7 +1349,10 @@ func TestBuySelectedEquipmentCommand(t *testing.T) {
 	}
 	buyDagger := func(response int) {
 		t.Helper()
-		screen.Do(func() { library.SelectByIndex(1) })
+		screen.Do(func() {
+			ActivateDockable(unison.Ancestor[unison.Dockable](library)) // The second sheet opened in front of it.
+			library.SelectByIndex(1)
+		})
 		if !screen.Post(func() { library.PerformCmd(library, BuySelectedEquipmentItemID) }) {
 			t.Fatal("Buy could not be performed")
 		}

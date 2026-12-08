@@ -289,8 +289,10 @@ func TestMenuBarStructure(t *testing.T) {
 
 	view := bar.Menu(ViewMenuID)
 	titles = menuItemTitles(view)
-	c.Equal([]string{"Default Scale", "Scale Up", "Scale Down", "Scale To", "---", "New Library Filter", "Calculators"},
-		titles[:7],
+	c.Equal([]string{
+		"Default Scale", "Scale Up", "Scale Down", "Scale To", "---", "Library…", "New Library Filter",
+		"Calculators",
+	}, titles[:8],
 		"View menu, up to the separator macOS adds ahead of the items the system contributes")
 	c.Equal([]string{
 		"25% Scale",

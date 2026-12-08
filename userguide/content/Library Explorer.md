@@ -7,7 +7,67 @@ sheet](Character%20Sheet%20Overview) to build characters.
 - The **User Library** is where you save and organize your own custom content.
 - You can also mark **Favorites** to quickly open the files and folders you use most often.
 
-All of these are available in the **Library Explorer** on the left sidebar of the GCS window.
+Select **Library** above the document tabs or press **Ctrl+K** (**Cmd+K** on macOS) to open the library over the
+workspace. Press **Escape**, click outside the library, or select **Library** again to close it.
+
+## Search the library
+
+Type in the search field to find files or entries within library lists. Search ignores capitalization and matches
+partial words. Separate words with spaces to require all of them. For example, `basic broadsword` can match an item
+named Broadsword in a Basic Set file. At least one word must match the entry itself. The other words can match its
+file path, library name, or the containers that hold it.
+
+Search looks at file names and paths. For entries in lists, it also looks at names, notes, tags, and page references,
+including entries inside containers. With an empty search field, the results show files. GCS displays up to 300
+matches, so add a word or use a filter if you need to narrow the results.
+
+<img src="images/screenshots/library-search.png" alt="Broadsword search results with the Basic Set equipment entry selected and its details visible" width="1400">
+
+Use **Kind** to limit results to a type, such as **Equipment** or **Skills**. Use **Source** to limit results to a
+library, a top-level folder, or a saved [source set](Library%20Filter). You can combine both filters.
+
+<img src="images/screenshots/library-filters.png" alt="Broadsword results filtered to Equipment in Master Library / Basic Set" width="1400">
+
+### Use the selected result
+
+Select a result to see its source and available details, such as notes, tags, and equipment weight. From the search
+field, use the arrow keys to select a result.
+
+- **Open reference** follows the entry’s page reference. A book reference such as **B271** opens the mapped PDF at
+  the referenced page. If you haven’t set up the mapping, GCS prompts you to locate the PDF. See
+  [Page References](Page%20References).
+- **Add to sheet** copies an entry and anything it contains to the active character sheet or template. The library
+  stays open with the same query. From the search field, press **Return** to add the selected entry.
+- **Edit…** opens the item’s source list and its editor as tabs. To keep custom changes to Master Library content,
+  copy the list or entry to the User Library first and edit that copy.
+- **Open file** opens the entire source file in a tab. Press **Return** from the search field when a file result is
+  selected to open it.
+
+**Edit…** and **Open file** close the floating library. The pinned library stays visible beside the new tabs.
+
+### Pin the library
+
+Select **Pin** to dock the library along the right edge of the workspace. The results appear above the selected
+entry’s details. Drag an entry from the results onto a character sheet or template to add a copy of the entry and
+anything it contains.
+
+<img src="images/screenshots/library-pinned.png" alt="Filtered equipment results and details pinned beside the Agal character sheet" width="1400">
+
+Select **Unpin** to return the library to its floating layout. Your query, filters, selected result, scroll
+position, and current view stay in place when you pin or unpin. Within the session, you can close and reopen the
+library to return to the same search or tree view.
+
+While pinned, press **Escape** from the library to return focus to the document. Press **Ctrl+K** (**Cmd+K** on
+macOS) to move focus back to the library. Press it again while the library has focus to close it. You can also use
+the **Library** button to close it.
+
+GCS saves the pinned setting across launches. A pinned library reopens on startup. The search starts with a fresh
+query and filters when you restart GCS.
+
+## Browse the source tree
+
+Select **Source tree** to browse the Library Explorer’s files and folders. Select **Search** to return to the
+overlay’s search results.
 
 GCS reads your libraries in the background, so a library on a slow disk or a network share doesn't hold up the window.
 The libraries show as empty until that first read finishes.
@@ -21,7 +81,7 @@ To explore libraries:
 
 To open a file:
 
-- Double-click it. The file opens in the **Document Workspace** as its own tab.
+- Double-click it. The file opens in the **Document Workspace** as its own tab. If the library is pinned, it stays open.
 
 To search the items of many lists at once, select the files, folders, or libraries, right-click, and select **Open in
 Library Filter**. See [Library Filter](Library%20Filter).
@@ -52,8 +112,6 @@ added to your sheet they automatically adjust your stats and [points](Character%
 > Use the **Search** field on the toolbar to find files by name. As you type, the matching folders and files are listed
 > below the field, each with its icon and location. Choose one with a click, or with the arrow keys and `Return`, to
 > select it in the tree. Press `Escape` to hide the list.
->
-> <img src="images/screenshots/libraryExplorer-search.png" alt="Searching the Library Explorer" width="428">
 >
 > You can also search for individual items within files by checking the file types to search under **Deep search** in
 > [General Settings](General%20Settings). A file that matched on its contents opens with the search text already in its

@@ -28,6 +28,7 @@ import (
 	"github.com/richardwilkes/unison"
 	"github.com/richardwilkes/unison/enums/mod"
 	"github.com/richardwilkes/unison/enums/role"
+	"github.com/richardwilkes/unison/enums/side"
 )
 
 // calculatorKey and newCharacterSheetKey are the key binding IDs of the ux actions that open the calculators and a new
@@ -136,13 +137,17 @@ func TestCalculatorTabs(t *testing.T) {
 	c.Equal(slices.Index(calc.tabs, calculatorTab(calc.jumping)), selected,
 		"bringing the calculators forward must not change the tab")
 
-	// Squeezing the workspace narrower than the rows must leave the calculators scrolling sideways rather than
-	// clipping: the scroll panel's content has to stay as wide as the calculator needs, which includes the rows
-	// nested in the groups that come and go, such as the target's posture popup on the explosions tab.
+	// Squeezing the calculators narrower than the rows must leave them scrolling sideways rather than clipping: the
+	// scroll panel's content has to stay as wide as the calculator needs, which includes the rows nested in the groups
+	// that come and go, such as the target's posture popup on the explosions tab. The workspace never splits its row
+	// itself, so the user's split is made here, with a sheet dragged beside the calculators.
 	selectCalculatorTab(t, screen, calc, calc.collision)
+	sheet = openNewCharacterSheet(t, screen)
 	var viewWidth, contentWidth, neededWidth float32
 	screen.Do(func() {
+		ux.Workspace.DocumentDock.DockTo(sheet, unison.Ancestor[*unison.DockContainer](calc), side.Left)
 		wnd.SetFrameRect(geom.NewRect(0, 0, 900, 900))
+		ux.Workspace.DocumentDock.RootDockLayout().SetDividerPosition(620)
 		wnd.ValidateLayout()
 		viewWidth = calc.scroll.ContentView().FrameRect().Width
 		contentWidth = calc.scroll.Content().AsPanel().FrameRect().Width

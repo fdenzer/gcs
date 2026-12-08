@@ -156,6 +156,7 @@ const (
 	BuySelectedEquipmentItemID
 	ShoppingRecordItemID
 	NewLibraryFilterItemID
+	LibraryOverlayItemID
 	ShowInSourceFileItemID
 
 	FirstNonContainerMarker // Keep this block grouped together
@@ -473,7 +474,7 @@ func (s menuBarScope) createViewMenu(f unison.MenuFactory) unison.Menu {
 		scale500Action,
 		scale600Action,
 	))
-	s.appendActions(m, nil, newLibraryFilterAction, calculatorAction)
+	s.appendActions(m, nil, libraryOverlayAction, newLibraryFilterAction, calculatorAction)
 	platformViewMenuAddition(m)
 	return m
 }
@@ -535,14 +536,14 @@ func (s menuBarScope) recentFilesUpdater(menu unison.Menu) {
 		if m[title] > 1 {
 			title = f
 		}
-		menu.InsertItem(-1, s.createOpenRecentFileAction(i, f, title).NewMenuItem(menu.Factory()))
+		menu.InsertItem(-1, createOpenRecentFileAction(i, f, title).NewMenuItem(menu.Factory()))
 	}
 	if menu.Count() == 0 {
 		s.appendDisabledMenuItem(menu, i18n.Text("No recent files available"))
 	}
 }
 
-func (s menuBarScope) createOpenRecentFileAction(index int, path, title string) *unison.Action {
+func createOpenRecentFileAction(index int, path, title string) *unison.Action {
 	return &unison.Action{
 		ID:              RecentFieldBaseItemID + index,
 		Title:           title,

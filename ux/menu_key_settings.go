@@ -82,6 +82,9 @@ func (d *menuKeySettingsDockable) reset() {
 	g := gurps.GlobalSettings()
 	g.KeyBindings.Reset()
 	g.KeyBindings.MakeCurrent()
+	if Workspace.Shell != nil {
+		Workspace.Shell.refreshShortcutHints()
+	}
 	d.sync()
 }
 
@@ -406,6 +409,9 @@ func (d *menuKeySettingsDockable) applyBinding(row *menuKeyRow, keyBinding uniso
 	}
 	g.KeyBindings.Set(row.binding.ID, keyBinding)
 	g.KeyBindings.MakeCurrent()
+	if Workspace.Shell != nil {
+		Workspace.Shell.refreshShortcutHints()
+	}
 	for _, one := range d.rows { // Only the rows the filter lets through exist
 		one.refresh()
 	}
@@ -424,6 +430,9 @@ func (d *menuKeySettingsDockable) load(fileSystem fs.FS, filePath string) error 
 	g := gurps.GlobalSettings()
 	g.KeyBindings = *b
 	g.KeyBindings.MakeCurrent()
+	if Workspace.Shell != nil {
+		Workspace.Shell.refreshShortcutHints()
+	}
 	d.sync()
 	return nil
 }

@@ -63,6 +63,7 @@ func (pv *pageView) initPageDockable(d pageDockable, filePath, extension string,
 		VAlign:  align.Fill,
 	})
 	installDropRerouting(pv.AsPanel(), dropKeys, d.keyToPanel)
+	installLibraryEntryDrop(pv.AsPanel(), d)
 }
 
 // finishPageDockable is the second half of putting a page dockable together, to be called once the page's content has

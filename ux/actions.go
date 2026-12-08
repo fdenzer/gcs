@@ -100,6 +100,7 @@ var (
 	newEquipmentModifierChoiceAction    *unison.Action
 	newEquipmentModifiersLibraryAction  *unison.Action
 	newLibraryFilterAction              *unison.Action
+	libraryOverlayAction                *unison.Action
 	newMarkdownFileAction               *unison.Action
 	newMeleeWeaponAction                *unison.Action
 	newNameGeneratorAction              *unison.Action
@@ -415,6 +416,12 @@ func registerActions() {
 	newEquipmentModifiersLibraryAction = registerLibraryAction("new.eqm.lib", NewEquipmentModifiersLibraryItemID,
 		i18n.Text("New Equipment Modifiers Library"), "Equipment Modifiers"+gurps.EquipmentModifiersExt,
 		NewEquipmentModifierTableDockable)
+	libraryOverlayAction = registerKeyBindableAction("library.overlay", &unison.Action{
+		ID:              LibraryOverlayItemID,
+		Title:           i18n.Text("Library…"),
+		KeyBinding:      unison.KeyBinding{KeyCode: unison.KeyK, Modifiers: mod.OSMenuCommand()},
+		ExecuteCallback: func(_ *unison.Action, _ any) { ShowLibraryOverlay() },
+	})
 	newLibraryFilterAction = registerKeyBindableAction("new.library_filter", &unison.Action{
 		ID:              NewLibraryFilterItemID,
 		Title:           i18n.Text("New Library Filter"),
@@ -457,7 +464,7 @@ func registerActions() {
 		i18n.Text("New Ritual Magic Spell"),
 		unison.KeyBinding{KeyCode: unison.KeyB, Modifiers: mod.Shift | mod.Option | mod.OSMenuCommand()})
 	newSkillAction = registerFocusAction("new.skl", NewSkillItemID, i18n.Text("New Skill"),
-		unison.KeyBinding{KeyCode: unison.KeyK, Modifiers: mod.OSMenuCommand()})
+		unison.KeyBinding{KeyCode: unison.KeyK, Modifiers: mod.Option | mod.OSMenuCommand()})
 	newSkillContainerAction = registerFocusActionWithContextTitle("new.skl.container", NewSkillContainerItemID,
 		i18n.Text("New Skill Container"), i18n.Text("New Container"),
 		unison.KeyBinding{KeyCode: unison.KeyK, Modifiers: mod.Shift | mod.OSMenuCommand()})

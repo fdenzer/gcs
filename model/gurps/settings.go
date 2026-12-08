@@ -104,6 +104,7 @@ type Settings struct {
 	ColumnSizing       map[string]map[int]float32 `json:"column_sizing,omitempty"`
 	ListFilters        map[string][]*ListFilter   `json:"list_filters,omitempty"`
 	LibraryFilter      LibraryFilterSettings      `json:"library_filter,omitzero"`
+	LibraryPinned      bool                       `json:"library_pinned,omitzero"`
 	PageRefs           PageRefs                   `json:"page_refs,omitzero"`
 	KeyBindings        KeyBindings                `json:"key_bindings,omitzero"`
 	WorkspaceFrame     *geom.Rect                 `json:"workspace_frame,omitzero"`
