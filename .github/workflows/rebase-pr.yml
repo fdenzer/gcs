@@ -1,0 +1,84 @@
+# Keeps the fork's main in step with richardwilkes/gcs and rebases PR #1 onto it.
+#
+# Pushes go over SSH with the REBASE_DEPLOY_KEY write deploy key, because GITHUB_TOKEN may not push commits that touch
+# .github/workflows, which upstream changes from time to time.
+name: Rebase PR onto main
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: rebase-pr
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  PR_NUMBER: "1"
+  UPSTREAM: https://github.com/richardwilkes/gcs.git
+
+jobs:
+  rebase:
+    if: github.repository == 'fdenzer/gcs'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find the PR branch
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh pr view "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --json state --jq .state)
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          echo "branch=$(gh pr view "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --json headRefName --jq .headRefName)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.pr.outputs.state == 'OPEN'
+        with:
+          fetch-depth: 0
+          ssh-key: ${{ secrets.REBASE_DEPLOY_KEY }}
+
+      - name: Sync main with upstream
+        if: steps.pr.outputs.state == 'OPEN'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898290+github-actions[bot]@users.noreply.github.com"
+          git fetch --no-tags "$UPSTREAM" main:refs/remotes/upstream/main
+          git checkout -B main origin/main
+          git merge --no-edit upstream/main -m "Merge richardwilkes/gcs main"
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            git push origin main
+          fi
+
+      - name: Rebase the PR branch
+        if: steps.pr.outputs.state == 'OPEN'
+        env:
+          BRANCH: ${{ steps.pr.outputs.branch }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git checkout -B "$BRANCH" "origin/$BRANCH"
+          if git merge-base --is-ancestor main HEAD; then
+            echo "$BRANCH already contains main."
+            exit 0
+          fi
+          old=$(git rev-parse HEAD)
+          if ! git rebase main; then
+            files=$(git diff --name-only --diff-filter=U | sed 's/^/- `/; s/$/`/')
+            git rebase --abort
+            marker="<!-- rebase-bot $old $(git rev-parse main) -->"
+            if ! gh pr view "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --json comments --jq '.comments[].body' | grep -qF "$marker"; then
+              gh pr comment "$PR_NUMBER" -R "$GITHUB_REPOSITORY" --body "Automatic rebase onto \`main\` stopped on conflicts in:
+
+          $files
+
+          Rebase by hand and push; the bot retries on its next run.
+          $marker"
+            fi
+            exit 1
+          fi
+          git push --force-with-lease="$BRANCH:$old" origin "$BRANCH"
