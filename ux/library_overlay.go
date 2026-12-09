@@ -61,34 +61,39 @@ type overlayCachedDocument struct {
 // instead a strip beside the documents, with no scrim, from which items can be dragged onto a sheet.
 type libraryOverlay struct {
 	unison.Panel
-	shell        *workspaceShell
-	prior        *unison.Panel // Where the focus was when the overlay opened
-	card         *unison.Panel
-	controls     *unison.Panel
-	searchData   *unison.FlexLayoutData
-	pinButton    *unison.Button
-	body         *unison.Panel
-	searchBody   *unison.Panel
-	treeBody     *unison.Panel
-	search       *unison.Field
-	kindPopup    *unison.PopupMenu[overlayKindChoice]
-	sourcePopup  *unison.PopupMenu[*overlaySourceChoice]
-	searchButton *unison.Button
-	treeButton   *unison.Button
-	results      *unison.List[*overlayResult]
-	resultScroll *unison.ScrollPanel
-	details      *overlayDetailsPane
-	status       *unison.Label
-	message      string
-	note         *unison.Label
-	index        *overlayIndex
-	documents    map[string]*overlayCachedDocument
-	matches      []*overlayResult
-	total        int
-	generation   int
-	indexing     bool
-	treeMode     bool
-	listingSeen  bool
+	shell           *workspaceShell
+	prior           *unison.Panel // Where the focus was when the overlay opened
+	card            *unison.Panel
+	controls        *unison.Panel
+	searchData      *unison.FlexLayoutData
+	pinButton       *unison.Button
+	header          *unison.Panel
+	documentsButton *unison.Button
+	searchTabs      *unison.Panel
+	showingDetails  bool
+	closeButton     *unison.Button
+	body            *unison.Panel
+	searchBody      *unison.Panel
+	treeBody        *unison.Panel
+	search          *unison.Field
+	kindPopup       *unison.PopupMenu[overlayKindChoice]
+	sourcePopup     *unison.PopupMenu[*overlaySourceChoice]
+	searchButton    *unison.Button
+	treeButton      *unison.Button
+	results         *unison.List[*overlayResult]
+	resultScroll    *unison.ScrollPanel
+	details         *overlayDetailsPane
+	status          *unison.Label
+	message         string
+	note            *unison.Label
+	index           *overlayIndex
+	documents       map[string]*overlayCachedDocument
+	matches         []*overlayResult
+	total           int
+	generation      int
+	indexing        bool
+	treeMode        bool
+	listingSeen     bool
 }
 
 // libraryOverlay is the overlay that is showing, or nil.
@@ -152,7 +157,8 @@ func newLibraryOverlay(shell *workspaceShell, prior *unison.Panel) *libraryOverl
 	o.card.MouseDownCallback = func(geom.Point, int, int, mod.Modifiers) bool { return true }
 	o.AddChild(o.card)
 
-	o.card.AddChild(o.createHeader())
+	o.header = o.createHeader()
+	o.card.AddChild(o.header)
 	o.createControls()
 	o.card.AddChild(o.controls)
 	o.createBody()
@@ -190,10 +196,13 @@ func (o *libraryOverlay) createHeader() *unison.Panel {
 	o.pinButton = unison.NewButton()
 	o.pinButton.ClickCallback = func() { o.shell.setPinned(!o.shell.pinned()) }
 	header.AddChild(o.pinButton)
-	closeButton := unison.NewSVGButton(unison.CircledXSVG)
-	closeButton.Tooltip = newWrappedTooltip(i18n.Text("Close the library (Esc)"))
-	closeButton.ClickCallback = o.shell.hideLibrary
-	header.AddChild(closeButton)
+	o.documentsButton = unison.NewButton()
+	o.documentsButton.SetTitle(i18n.Text("Documents"))
+	o.documentsButton.ClickCallback = o.shell.hideLibrary
+	o.closeButton = unison.NewSVGButton(unison.CircledXSVG)
+	o.closeButton.Tooltip = newWrappedTooltip(i18n.Text("Close the library (Esc)"))
+	o.closeButton.ClickCallback = o.shell.hideLibrary
+	header.AddChild(o.closeButton)
 	return header
 }
 
@@ -355,6 +364,24 @@ func (o *libraryOverlay) createBody() {
 
 	o.details = newOverlayDetailsPane(o)
 	o.searchBody.AddChild(o.details)
+	o.searchTabs = NewToolbar()
+	o.searchTabs.SetLayoutData(&unison.FlexLayoutData{HAlign: align.Fill, HGrab: true})
+	for _, tab := range []struct {
+		title   string
+		details bool
+	}{
+		{title: i18n.Text("Results")},
+		{title: i18n.Text("Details"), details: true},
+	} {
+		button := unison.NewButton()
+		button.SetTitle(tab.title)
+		button.ClickCallback = func() {
+			o.showingDetails = tab.details
+			o.updateSearchTabs()
+		}
+		o.searchTabs.AddChild(button)
+	}
+	finishFlowToolbarLayout(o.searchTabs, nil)
 	o.body.AddChild(o.searchBody)
 
 	o.treeBody = unison.NewPanel()
@@ -383,6 +410,27 @@ func (o *libraryOverlay) opened(focus bool) {
 // with the results above the details.
 func (o *libraryOverlay) pinnedChanged() {
 	pinned := o.shell.pinned()
+	compact := o.shell.compact
+	if compact && o.documentsButton.Parent() == nil {
+		o.pinButton.RemoveFromParent()
+		o.closeButton.RemoveFromParent()
+		o.header.AddChildAtIndex(o.documentsButton, 0)
+		finishFlowToolbarLayout(o.header, nil)
+	} else if !compact && o.documentsButton.Parent() != nil {
+		o.documentsButton.RemoveFromParent()
+		o.header.AddChild(o.pinButton)
+		o.header.AddChild(o.closeButton)
+		o.header.SetLayout(&unison.FlexLayout{Columns: 6, HSpacing: unison.StdHSpacing})
+		o.header.Children()[0].SetLayoutData(&unison.FlexLayoutData{HAlign: align.Fill, VAlign: align.Middle, HGrab: true})
+		o.note.SetLayoutData(&unison.FlexLayoutData{VAlign: align.Middle})
+	}
+	if data, ok := o.resultScroll.LayoutData().(*unison.FlexLayoutData); ok {
+		data.MinSize = geom.NewSize(260, 120)
+		if compact {
+			data.MinSize = geom.Size{}
+		}
+	}
+	o.updateSearchTabs()
 	if pinned {
 		o.pinButton.SetTitle(i18n.Text("Unpin"))
 		o.pinButton.Tooltip = newWrappedTooltip(i18n.Text("Show the library over the documents again"))
@@ -400,8 +448,8 @@ func (o *libraryOverlay) pinnedChanged() {
 			unison.NewEmptyBorder(geom.NewUniformInsets(unison.StdHSpacing*2)),
 		))
 	}
-	// Pinned, the search field gets a row of its own above the filters, and the details go under the results.
-	if pinned {
+	// In narrow layouts, the search and results each get the full available width.
+	if pinned || compact {
 		o.searchData.HSpan = 4
 		o.details.SetBorder(unison.NewLineBorder(unison.ThemeSurfaceEdge, geom.Size{}, geom.Insets{Top: 1}, false))
 	} else {
@@ -411,7 +459,7 @@ func (o *libraryOverlay) pinnedChanged() {
 	if layout, ok := o.searchBody.Layout().(*unison.FlexLayout); ok {
 		layout.Columns = 2
 		layout.VSpacing = 0
-		if pinned {
+		if pinned || compact {
 			layout.Columns = 1
 			layout.VSpacing = unison.StdVSpacing
 		}
@@ -419,7 +467,7 @@ func (o *libraryOverlay) pinnedChanged() {
 	if layout, ok := o.controls.Layout().(*unison.FlexLayout); ok {
 		layout.Columns = 5
 		layout.VSpacing = 0
-		if pinned {
+		if pinned || compact {
 			layout.Columns = 4
 			layout.VSpacing = unison.StdVSpacing
 		}
@@ -430,6 +478,35 @@ func (o *libraryOverlay) pinnedChanged() {
 		o.updateStatus("")
 	}
 	o.MarkForLayoutAndRedraw()
+}
+
+// updateSearchTabs shows one search pane at a time in the compact library.
+func (o *libraryOverlay) updateSearchTabs() {
+	compact := o.shell.compact
+	if compact {
+		if o.searchTabs.Parent() == nil {
+			o.searchBody.AddChildAtIndex(o.searchTabs, 0)
+		}
+		active, inactive := o.resultScroll.AsPanel(), o.details.AsPanel()
+		if o.showingDetails {
+			active, inactive = inactive, active
+		}
+		inactive.RemoveFromParent()
+		if active.Parent() == nil {
+			o.searchBody.AddChild(active)
+		}
+		o.searchTabs.Children()[0].SetEnabled(o.showingDetails)
+		o.searchTabs.Children()[1].SetEnabled(!o.showingDetails)
+	} else if o.searchTabs.Parent() != nil {
+		o.searchTabs.RemoveFromParent()
+		if o.resultScroll.Parent() == nil {
+			o.searchBody.AddChildAtIndex(o.resultScroll, 0)
+		}
+		if o.details.Parent() == nil {
+			o.searchBody.AddChild(o.details)
+		}
+	}
+	o.searchBody.MarkForLayoutAndRedraw()
 }
 
 // hasFocus returns true if the focus is within the overlay.
@@ -537,6 +614,10 @@ func (o *libraryOverlay) librariesListed() {
 
 // queryChanged runs the search the user changed the query or a filter for, dropping the message of what was last done.
 func (o *libraryOverlay) queryChanged() {
+	if o.shell.compact && o.showingDetails {
+		o.showingDetails = false
+		o.updateSearchTabs()
+	}
 	o.message = ""
 	o.runSearch()
 }
@@ -813,7 +894,7 @@ func (l *overlayLayout) LayoutSizes(_ *unison.Panel, _ geom.Size) (minSize, pref
 // PerformLayout implements unison.Layout.
 func (l *overlayLayout) PerformLayout(target *unison.Panel) {
 	bounds := target.ContentRect(false)
-	if l.overlay.shell.pinned() {
+	if l.overlay.shell.pinned() || l.overlay.shell.compact {
 		l.overlay.card.SetFrameRect(bounds)
 		return
 	}

@@ -14,6 +14,11 @@ import (
 	"github.com/richardwilkes/unison"
 )
 
+// SetAndroidWorkspaceWidth selects the compact workspace when there is too little space for side-by-side panes.
+func SetAndroidWorkspaceWidth(width float32) {
+	Workspace.Shell.setCompact(width < 900)
+}
+
 // SaveAndroidWorkspace records saved documents and preferences on the workspace thread before Android backgrounds it.
 func SaveAndroidWorkspace() error {
 	settings := gurps.GlobalSettings()

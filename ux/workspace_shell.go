@@ -33,6 +33,7 @@ type workspaceShell struct {
 	libraryHint   *unison.Label
 	start         *workspaceStart
 	fileDragOver  bool
+	compact       bool
 	overlay       *libraryOverlay
 	idle          *libraryOverlay // The overlay last closed, kept so that it reopens as it was left
 }
@@ -87,7 +88,7 @@ func (s *workspaceShell) refreshShortcutHints() {
 		hint = i18n.Text("%s opens the library", key)
 	}
 	s.libraryHint.SetTitle(hint)
-	s.libraryHint.Hidden = hint == ""
+	s.libraryHint.Hidden = s.compact || hint == ""
 	s.libraryHint.MarkForLayoutRecursivelyUpward()
 	if s.start != nil {
 		s.start.refreshShortcuts()
@@ -120,7 +121,20 @@ func (s *workspaceShell) libraryShortcut() {
 
 // pinned returns true if the library shows beside the documents rather than over them.
 func (s *workspaceShell) pinned() bool {
-	return gurps.GlobalSettings().LibraryPinned
+	return !s.compact && gurps.GlobalSettings().LibraryPinned
+}
+
+// setCompact switches between the library page and the wide workspace layout.
+func (s *workspaceShell) setCompact(compact bool) {
+	if s.compact == compact {
+		return
+	}
+	s.compact = compact
+	s.refreshShortcutHints()
+	if s.overlay != nil {
+		s.overlay.pinnedChanged()
+	}
+	s.MarkForLayoutAndRedraw()
 }
 
 // setPinned docks the library beside the documents, or puts it back over them, remembering the choice for the next

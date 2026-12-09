@@ -24,6 +24,11 @@ for required in "$compiler" "$build_tools/aapt2" "$platform"; do
     fi
 done
 
+if ! command -v go >/dev/null 2>&1; then
+    echo "Go is missing from PATH. Install the Go version in go.mod and add its bin directory to PATH." >&2
+    exit 1
+fi
+
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 mkdir -p "$output" "$scratch/lib/arm64-v8a" "$scratch/res/drawable-nodpi" "$scratch/java" "$scratch/dex"

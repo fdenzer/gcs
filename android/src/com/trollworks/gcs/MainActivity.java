@@ -73,7 +73,8 @@ public final class MainActivity extends Activity {
         Button button = new Button(this, null, android.R.attr.borderlessButtonStyle);
         button.setText(label);
         button.setOnClickListener(view -> action.run());
-        toolbar.addView(button);
+        button.setMinWidth(0);
+        toolbar.addView(button, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
     }
 
     @Override

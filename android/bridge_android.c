@@ -31,6 +31,11 @@ JNIEXPORT jboolean JNICALL Java_com_trollworks_gcs_WorkspaceView_start(
     return result != 0;
 }
 
+JNIEXPORT jboolean JNICALL Java_com_trollworks_gcs_WorkspaceView_resize(
+        JNIEnv *env, jclass type, jint width, jint height) {
+    return gcsResize(width, height) != 0;
+}
+
 JNIEXPORT jint JNICALL Java_com_trollworks_gcs_WorkspaceView_copyFrame(
         JNIEnv *env, jclass type, jobject bitmap, jboolean force) {
     AndroidBitmapInfo info;

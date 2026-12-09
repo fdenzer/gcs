@@ -19,6 +19,7 @@ package main
 import "C"
 
 import (
+	"image"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -34,6 +35,8 @@ import (
 	"github.com/richardwilkes/unison/enums/mod"
 	"github.com/zeebo/xxh3"
 )
+
+const maxWorkspaceDimension = 1440
 
 var (
 	screen    *unison.HeadlessScreen
@@ -56,7 +59,7 @@ func (androidLog) Write(data []byte) (int, error) {
 //export gcsStart
 func gcsStart(home *C.char, width, height C.int) C.int {
 	if screen != nil && screen.Running() {
-		return 1
+		return gcsResize(width, height)
 	}
 	workDir := C.GoString(home)
 	slog.SetDefault(slog.New(slog.NewTextHandler(androidLog{}, nil)))
@@ -88,13 +91,37 @@ func gcsStart(home *C.char, width, height C.int) C.int {
 	options = append(options, unison.NoPlatformFileDialogs())
 	var err error
 	screen, err = unison.StartHeadless(unison.HeadlessConfig{
-		Width: float32(width), Height: float32(height), SyncTimeout: 250 * time.Millisecond,
+		Width: maxWorkspaceDimension, Height: maxWorkspaceDimension, SyncTimeout: 250 * time.Millisecond,
 	}, options...)
 	if err != nil {
 		slog.Error("Starting workspace", "error", err)
 		return 0
 	}
 	lastFrame = xxh3.Uint128{}
+	return gcsResize(width, height)
+}
+
+//export gcsResize
+func gcsResize(width, height C.int) C.int {
+	if width < 1 || height < 1 || width > maxWorkspaceDimension || height > maxWorkspaceDimension {
+		return 0
+	}
+	if !screen.Do(func() {
+		bounds := geom.NewRect(0, 0, float32(width), float32(height))
+		if display := unison.PrimaryDisplay(); display != nil {
+			display.Frame = bounds
+			display.Usable = bounds
+		}
+		ux.SetAndroidWorkspaceWidth(bounds.Width)
+		ux.Workspace.Window.SetContentRect(bounds)
+		for _, window := range unison.Windows() {
+			if window != ux.Workspace.Window {
+				window.EnsureOnDisplay()
+			}
+		}
+	}) {
+		return 0
+	}
 	return 1
 }
 
@@ -104,10 +131,17 @@ func gcsCopyFrame(pixels unsafe.Pointer, width, height, stride, force C.int) C.i
 		return -1
 	}
 	frame := screen.Capture()
-	if frame == nil || frame.Bounds().Dx() != int(width) || frame.Bounds().Dy() != int(height) {
+	bounds := image.Rect(0, 0, int(width), int(height))
+	if frame == nil || !bounds.In(frame.Bounds()) {
 		return 0
 	}
-	hash := xxh3.Hash128(frame.Pix)
+	var frameHash xxh3.Hasher
+	rowBytes := int(width) * 4
+	for y := range int(height) {
+		offset := y * frame.Stride
+		_, _ = frameHash.Write(frame.Pix[offset : offset+rowBytes])
+	}
+	hash := frameHash.Sum128()
 	if force == 0 && hash == lastFrame {
 		return 0
 	}
@@ -115,7 +149,7 @@ func gcsCopyFrame(pixels unsafe.Pointer, width, height, stride, force C.int) C.i
 	for y := range int(height) {
 		from := y * frame.Stride
 		to := y * int(stride)
-		copy(dst[to:to+int(width)*4], frame.Pix[from:from+int(width)*4])
+		copy(dst[to:to+rowBytes], frame.Pix[from:from+rowBytes])
 	}
 	lastFrame = hash
 	return 1

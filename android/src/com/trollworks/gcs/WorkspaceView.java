@@ -37,14 +37,14 @@ final class WorkspaceView extends View {
 
     // The Go workspace belongs to the Android process and survives activity recreation.
     static final ExecutorService WORKSPACE = Executors.newSingleThreadExecutor();
-    private static int workspaceWidth;
-    private static int workspaceHeight;
+    private static final float MAX_WORKSPACE_DIMENSION = 1440f;
 
     static {
         System.loadLibrary("gcs");
     }
 
     private static native boolean start(byte[] home, int width, int height);
+    private static native boolean resize(int width, int height);
     private static native int copyFrame(Bitmap bitmap, boolean force);
     private static native void pointer(int action, float x, float y, float dx, float dy, int button, int modifiers);
     private static native void key(int code, int modifiers);
@@ -98,27 +98,21 @@ final class WorkspaceView extends View {
             return;
         }
         starting = true;
-        float density = getResources().getDisplayMetrics().density;
-        float scale = Math.min(1f / density, 1440f / getWidth());
+        int heightForScale = workspaceHeight();
+        float scale = workspaceScale(heightForScale);
         int width = Math.max(1, Math.round(getWidth() * scale));
-        int height = Math.max(1, Math.round(getHeight() * scale));
+        int height = Math.max(1, Math.round(heightForScale * scale));
         byte[] home = utf8(getContext().getFilesDir().getAbsolutePath());
         WORKSPACE.execute(() -> {
             boolean ok = start(home, width, height);
-            if (ok && workspaceWidth == 0) {
-                workspaceWidth = width;
-                workspaceHeight = height;
-            }
-            int pixelWidth = workspaceWidth;
-            int pixelHeight = workspaceHeight;
             post(() -> {
                 if (!ok) {
                     Toast.makeText(getContext(), R.string.start_failed, Toast.LENGTH_LONG).show();
                     return;
                 }
                 ready = true;
-                back = Bitmap.createBitmap(pixelWidth, pixelHeight, Bitmap.Config.ARGB_8888);
-                front = Bitmap.createBitmap(pixelWidth, pixelHeight, Bitmap.Config.ARGB_8888);
+                back = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                front = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
                 updateViewport();
                 requestFrame();
             });
@@ -151,14 +145,23 @@ final class WorkspaceView extends View {
         }
     }
 
+    private int workspaceHeight() {
+        return keyboardVisible && unobscuredHeight > 0 ? unobscuredHeight : getHeight();
+    }
+
+    private float workspaceScale(int height) {
+        float density = getResources().getDisplayMetrics().density;
+        return Math.min(1f / density, MAX_WORKSPACE_DIMENSION / Math.max(getWidth(), height));
+    }
+
     private void updateViewport() {
-        if (back == null) {
+        if (front == null) {
             return;
         }
-        int heightForScale = keyboardVisible && unobscuredHeight > 0 ? unobscuredHeight : getHeight();
-        float scale = Math.min((float) getWidth() / back.getWidth(), (float) heightForScale / back.getHeight());
-        float width = back.getWidth() * scale;
-        float height = back.getHeight() * scale;
+        int heightForScale = workspaceHeight();
+        float scale = Math.min((float) getWidth() / front.getWidth(), (float) heightForScale / front.getHeight());
+        float width = front.getWidth() * scale;
+        float height = front.getHeight() * scale;
         float x = (getWidth() - width) / 2;
         float y = (heightForScale - height) / 2;
         if (keyboardVisible && height > getHeight()) {
@@ -187,15 +190,19 @@ final class WorkspaceView extends View {
             }
             return;
         }
+        int heightForScale = workspaceHeight();
+        if (getWidth() == 0 || heightForScale == 0) {
+            return;
+        }
+        float scale = workspaceScale(heightForScale);
+        int width = Math.max(1, Math.round(getWidth() * scale));
+        int height = Math.max(1, Math.round(heightForScale * scale));
+        boolean sizeChanged = back.getWidth() != width || back.getHeight() != height;
         capturing = true;
-        Bitmap destination = back;
-        boolean force = !hasFrame;
+        Bitmap destination = sizeChanged ? Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888) : back;
+        boolean force = sizeChanged || !hasFrame;
         WORKSPACE.execute(() -> {
-            int result = copyFrame(destination, force);
-            if (result < 0) {
-                workspaceWidth = 0;
-                workspaceHeight = 0;
-            }
+            int result = !sizeChanged || resize(width, height) ? copyFrame(destination, force) : -1;
             post(() -> {
                 if (result < 0) {
                     running = false;
@@ -203,8 +210,9 @@ final class WorkspaceView extends View {
                 }
                 if (result > 0) {
                     hasFrame = true;
-                    back = front;
+                    back = sizeChanged ? Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888) : front;
                     front = destination;
+                    updateViewport();
                     invalidate();
                 }
                 capturing = false;
@@ -227,7 +235,7 @@ final class WorkspaceView extends View {
         if (!ready || viewport.isEmpty()) {
             return;
         }
-        float scale = back.getWidth() / viewport.width();
+        float scale = front.getWidth() / viewport.width();
         float px = (x - viewport.left) * scale;
         float py = (y - viewport.top) * scale;
         int mods = modifiers(metaState);
@@ -248,7 +256,7 @@ final class WorkspaceView extends View {
                 requestFocus();
                 downX = x;
                 downY = y;
-                focusY = (y - viewport.top) * back.getHeight() / viewport.height();
+                focusY = (y - viewport.top) * front.getHeight() / viewport.height();
                 downTime = event.getEventTime();
                 scrollGesture = false;
                 if (event.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) {
