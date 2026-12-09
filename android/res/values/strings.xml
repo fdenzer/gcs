@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GCS</string>
+    <string name="open">Import file</string>
+    <string name="export">Export sheet</string>
+    <string name="keyboard">Keyboard</string>
+    <string name="start_failed">Could not start the GCS workspace.</string>
+    <string name="open_failed">Could not import the selected document.</string>
+    <string name="export_failed">Could not export a sheet. Open and select a character sheet to export it.</string>
+    <string name="exported">Character sheet exported.</string>
+</resources>
