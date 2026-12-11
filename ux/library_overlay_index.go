@@ -243,9 +243,14 @@ func (ix *overlayIndex) search(query, kindKey string, source *gurps.LibrarySourc
 			continue
 		}
 		for _, item := range indexed.items {
-			if !containsAny(item.text, words) || !containsAll(item.text+"\n"+hay+"\n"+strings.ToLower(item.breadcrumb),
-				words) {
-				continue
+			context := item.text + "\n" + hay + "\n" + strings.ToLower(item.breadcrumb)
+			matched := containsAny(item.text, words) && containsAll(context, words)
+			fuzzyRank := 0
+			if !matched {
+				fuzzyRank = overlayFuzzyTextRank(item.text, words)
+				if fuzzyRank == 0 {
+					continue
+				}
 			}
 			total++
 			if len(results) >= maxOverlayResults*2 {
@@ -258,6 +263,8 @@ func (ix *overlayIndex) search(query, kindKey string, source *gurps.LibrarySourc
 				rank = 0
 			case strings.HasPrefix(lower, full):
 				rank = 1
+			case fuzzyRank > 0:
+				rank = 2 + fuzzyRank
 			}
 			results = append(results, &overlayResult{
 				file: *file, id: item.id, name: item.name, itemKind: item.kind, breadcrumb: item.breadcrumb,
@@ -270,6 +277,53 @@ func (ix *overlayIndex) search(query, kindKey string, source *gurps.LibrarySourc
 		results = results[:maxOverlayResults]
 	}
 	return results, total
+}
+
+// overlayFuzzyTextRank reports a low-priority match when each query word is close to a searchable text word.
+func overlayFuzzyTextRank(text string, queryWords []string) int {
+	textWords := strings.Fields(text)
+	if len(textWords) == 0 || len(queryWords) == 0 {
+		return 0
+	}
+	for _, queryWord := range queryWords {
+		best := 0.0
+		for _, textWord := range textWords {
+			score := overlayNormalizedSimilarity(queryWord, textWord)
+			if score > best {
+				best = score
+			}
+		}
+		if best < 0.72 {
+			return 0
+		}
+	}
+	return 1
+}
+
+func overlayNormalizedSimilarity(left, right string) float64 {
+	if left == right {
+		return 1
+	}
+	leftRunes, rightRunes := []rune(left), []rune(right)
+	if len(leftRunes) == 0 || len(rightRunes) == 0 {
+		return 0
+	}
+	previous, current := make([]int, len(rightRunes)+1), make([]int, len(rightRunes)+1)
+	for j := range previous {
+		previous[j] = j
+	}
+	for i, leftRune := range leftRunes {
+		current[0] = i + 1
+		for j, rightRune := range rightRunes {
+			cost := 0
+			if leftRune != rightRune {
+				cost = 1
+			}
+			current[j+1] = min(current[j]+1, previous[j+1]+1, previous[j]+cost)
+		}
+		previous, current = current, previous
+	}
+	return 1 - float64(previous[len(rightRunes)])/float64(max(len(leftRunes), len(rightRunes)))
 }
 
 func containsAll(text string, words []string) bool {
