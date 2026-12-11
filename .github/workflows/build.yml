@@ -52,15 +52,18 @@ jobs:
         with:
           gradle-version: 8.13
 
-      - name: Build Android App Bundle
+      - name: Build Android App
         working-directory: android
-        run: gradle --no-daemon :app:bundleDebug
+        # assembleDebug produces an APK signed with the debug key, which adb install accepts directly. The AAB that
+        # :app:bundleDebug produces only matters for Play Store publishing; sideloading it would need a bundletool
+        # conversion first, so ship the APK. Switch back to bundleDebug if the app ever goes to the Play Store.
+        run: gradle --no-daemon :app:assembleDebug
 
-      - name: Upload Android App Bundle
+      - name: Upload Android App
         uses: actions/upload-artifact@v7
         with:
-          name: gcs-android-aab
-          path: android/app/build/outputs/bundle/debug/app-debug.aab
+          name: gcs-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
   build:
