@@ -2032,12 +2032,19 @@ func TestNavigatorToolbarWrapsToFitTheSearchField(t *testing.T) {
 	screen, wnd := uxtest.StartHeadlessWorkspace(t, c)
 	var n *Navigator
 	screen.Do(func() { n = Workspace.Navigator })
+	// The navigator is shown in a window of its own, whose width the test sets, since in the workspace it only shows in
+	// the library overlay.
+	screen.Do(func() { n.Hidden = false })
+	navWnd := showInTestWindow(t, screen, 800, n)
+	t.Cleanup(func() { screen.Do(Workspace.Shell.parkNavigator) })
 	// frames returns the frames of the toolbar's first button, its search field and the toolbar's content with the
 	// navigator made the given width.
 	frames := func(width float32) (first, field, content geom.Rect) {
 		screen.Do(func() {
-			Workspace.TopDock.RootDockLayout().SetDividerPosition(width)
-			wnd.ValidateLayout()
+			frame := navWnd.FrameRect()
+			frame.Width = width
+			navWnd.SetFrameRect(frame)
+			navWnd.ValidateLayout()
 			first = n.toolbar.Children()[0].FrameRect()
 			field = n.search.field.FrameRect()
 			content = n.toolbar.ContentRect(false)
@@ -2058,14 +2065,16 @@ func TestNavigatorToolbarWrapsToFitTheSearchField(t *testing.T) {
 	c.True(field.Width >= fieldMin.Width, "and never less than its minimum")
 	c.Equal(content.X, field.X)
 
-	// A character sheet's toolbar wraps the same way as the space beside the navigator shrinks.
+	// A character sheet's toolbar wraps the same way as the window it is in narrows.
 	sheet, ok := uxtest.OpenedByAction(t, screen, newCharacterSheetAction).(*Sheet)
 	if !ok {
 		t.Fatal("New Character Sheet must open a character sheet")
 	}
-	sheetFrames := func(dividerAt float32) (first, field, content geom.Rect) {
+	sheetFrames := func(width float32) (first, field, content geom.Rect) {
 		screen.Do(func() {
-			Workspace.TopDock.RootDockLayout().SetDividerPosition(dividerAt)
+			frame := wnd.FrameRect()
+			frame.Width = width
+			wnd.SetFrameRect(frame)
 			wnd.ValidateLayout()
 			first = sheet.toolbar.Children()[0].FrameRect()
 			field = sheet.search.field.FrameRect()
@@ -2073,10 +2082,10 @@ func TestNavigatorToolbarWrapsToFitTheSearchField(t *testing.T) {
 		})
 		return first, field, content
 	}
-	first, field, content = sheetFrames(250)
+	first, field, content = sheetFrames(1400)
 	c.True(math.Abs(float64(first.CenterY()-field.CenterY())) < 1, "with room, the sheet's field shares the buttons' row")
 	c.True(math.Abs(float64(field.Right()-content.Right())) < 1, "and takes what is left of it")
-	first, field, content = sheetFrames(1000)
+	first, field, content = sheetFrames(400)
 	c.True(field.Y > first.Bottom(), "without room, the sheet's field is on a row below the buttons")
 	c.True(math.Abs(float64(field.Right()-content.Right())) < 1, "taking the whole row")
 	uxtest.CaptureScreen(t, c, screen, "sheet_toolbar_wrapped")
@@ -2096,6 +2105,7 @@ func TestNavigatorSearchOffersMatches(t *testing.T) {
 	// Waits out the reload a new navigator asks for of itself, so that the files written below are picked up by the
 	// reload made here and by nothing else.
 	stopNavigatorWatches(t, screen, n)
+	screen.Do(func() { Workspace.Shell.showLibrary().setTreeMode(true) }) // The tree shows only in the library overlay.
 	folder := filepath.Join(gurps.GlobalSettings().Libraries.Master().Path(false), "Folder")
 	c.NoError(os.MkdirAll(folder, 0o750))
 	notesPath := filepath.Join(folder, "Findable"+gurps.NotesExt)

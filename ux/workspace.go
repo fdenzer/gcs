@@ -41,7 +41,7 @@ const (
 // Workspace holds the main window, its docks and the handler that errors are reported through.
 var Workspace struct {
 	Window       *unison.Window
-	TopDock      *unison.Dock
+	Shell        *workspaceShell
 	Navigator    *Navigator
 	DocumentDock *DocumentDock
 	ErrorHandler func(msg string, err error)
@@ -81,15 +81,11 @@ type boundsDeferredDockable interface {
 func InitWorkspace(wnd *unison.Window) {
 	Workspace.ErrorHandler = func(msg string, err error) { errs.Log(errs.NewWithCause(msg, err)) }
 	Workspace.Window = wnd
-	Workspace.TopDock = unison.NewDock()
 	Workspace.Navigator = newNavigator()
 	Workspace.DocumentDock = NewDocumentDock()
-	wnd.SetContent(Workspace.TopDock)
+	Workspace.Shell = newWorkspaceShell()
+	wnd.SetContent(Workspace.Shell)
 	installStaticTextFocusRing(wnd)
-	Workspace.TopDock.DockTo(Workspace.Navigator, nil, side.Left)
-	dc := Workspace.Navigator.Ancestor[*unison.DockContainer]()
-	Workspace.TopDock.DockTo(Workspace.DocumentDock, dc, side.Right)
-	dc.SetCurrentDockable(Workspace.Navigator)
 	wnd.AllowCloseCallback = isWorkspaceAllowedToClose
 	wnd.WillCloseCallback = workspaceWillClose
 	wnd.ResizedCallback = finishInit // Doing this to get around platforms that don't immediately resize windows
@@ -115,65 +111,49 @@ func InitWorkspace(wnd *unison.Window) {
 
 func finishInit() {
 	Workspace.Window.ResizedCallback = nil
+	if gurps.GlobalSettings().LibraryPinned {
+		Workspace.Shell.openLibrary(false)
+	}
 	focused := false
 	if gurps.GlobalSettings().General.RestoreWorkspaceOnStart {
 		xos.SafeCall(func() { focused = restoreDockState() }, func(err error) {
 			slog.Warn("Unable to restore workspace state", "error", err)
 		})
-	} else {
-		Workspace.TopDock.RootDockLayout().SetDividerPosition(gurps.DefaultNavigatorDividerPosition)
 	}
 	if !focused {
-		Workspace.Navigator.InitialFocus()
+		Workspace.Shell.focusDocuments()
 	}
 	Workspace.ErrorHandler = func(msg string, err error) { unison.ErrorDialogWithError(msg, err) }
 }
 
-// restoreDockState puts the docks back the way they were when the workspace was last closed, reopening the files that
-// were open, and returns the focus to the tab that had it then, or to a document when a document came back but none
-// held it; see restoreFocusedDockable. Reports whether the focus was given to something, so that the caller can fall
-// back to the navigator when it was not.
+// restoreDockState reopens the files that were open when the workspace was last closed, as tabs of the one document
+// row in the order they were recorded in, and returns the focus to the tab that had it then, or to the front document
+// when none held it; see restoreFocusedDockable. Where the tabs were split is not restored, since the workspace no
+// longer splits itself. Reports whether the focus was given to something, so that the caller can fall back to the
+// documents when it was not.
 func restoreDockState() bool {
 	global := gurps.GlobalSettings()
 	keys := slices.Concat(dockStateKeys(global.TopDockState), dockStateKeys(global.DocDockState))
-	if len(keys) == 0 {
-		return false
-	}
 	m := make(map[string]unison.Dockable, len(keys))
-	files := make([]string, 0, len(keys))
+	var files []string
 	for _, k := range keys {
-		m[k] = nil
 		if strings.HasPrefix(k, filePrefix) {
 			files = append(files, k[len(filePrefix):])
 		}
 	}
-	if global.TopDockState != nil {
-		global.TopDockState.Apply(Workspace.TopDock, func(key string) unison.Dockable {
-			switch key {
-			case NavigatorDockKey:
-				return Workspace.Navigator
-			case DocumentsDockKey:
-				return Workspace.DocumentDock
-			}
-			return nil
-		})
+	if len(files) == 0 {
+		return false
 	}
 	OpenFiles(files)
 	for _, k := range files {
-		if d := LocateFileBackedDockable(k); !xreflect.IsNil(d) {
-			m[filePrefix+k] = d
+		d := LocateFileBackedDockable(k)
+		if xreflect.IsNil(d) {
+			nf := newNotFoundDockable(k)
+			PlaceInDock(nf, dgroup.Editors, true)
+			m[filePrefix+k] = nf
 		} else {
-			m[filePrefix+k] = newNotFoundDockable(k)
+			m[filePrefix+k] = d
 		}
-	}
-	if global.DocDockState != nil {
-		global.DocDockState.Apply(Workspace.DocumentDock.Dock, func(key string) unison.Dockable {
-			if d, ok := m[key]; ok {
-				return d
-			}
-			slog.Warn("unable to locate dockable", "key", key)
-			return nil
-		})
 	}
 	return restoreFocusedDockable(global.FocusedDockKey, m)
 }
@@ -198,20 +178,13 @@ func focusedDockKey() string {
 // follows the toolbar and content convention has its content focused, just as it does when it is first opened, rather
 // than whatever focusable widget happens to come first in its toolbar.
 //
-// The navigator is only ever focused when no document came back. When the navigator was recorded, or nothing was, or
-// the document dock itself or a dockable that did not come back was, the front tab of the first document container is
-// focused instead, since a person who left documents open expects to find themselves in one of them rather than in the
-// navigator. With no documents to fall back to, the navigator is focused the way it is when nothing is restored, but
-// only when it was the one recorded; otherwise nothing is focused and the caller decides.
+// When the key names nothing that came back, the front tab of the document row is focused instead. With no documents
+// at all nothing is focused and the caller decides.
 func restoreFocusedDockable(key string, m map[string]unison.Dockable) bool {
 	d := m[key]
 	if xreflect.IsNil(d) {
 		if d = frontDocumentDockable(); xreflect.IsNil(d) {
-			if key != NavigatorDockKey {
-				return false
-			}
-			Workspace.Navigator.InitialFocus()
-			return unison.DockableHasFocus(Workspace.Navigator)
+			return false
 		}
 	}
 	ActivateDockable(d)
@@ -372,7 +345,7 @@ func isWorkspaceAllowedToClose() bool {
 	// moves the focus to a neighbor, and it is that neighbor the user will find themselves in when the workspace comes
 	// back.
 	global := gurps.GlobalSettings()
-	global.TopDockState = unison.NewDockState(Workspace.TopDock, collectDockKeys)
+	global.TopDockState = nil
 	global.DocDockState = unison.NewDockState(Workspace.DocumentDock.Dock, collectDockKeys)
 	global.FocusedDockKey = focusedDockKey()
 
@@ -511,10 +484,10 @@ func LocateDockContainerForExtension(ext ...string) *unison.DockContainer {
 	return extDC
 }
 
-// PlaceInDock places the Dockable into the workspace document dock, grouped with the provided group, if that group is
-// present, and brings the workspace window to the front. If the group is one that is configured to open in its own
-// window instead, and forceIntoDock is false, the Dockable is given a window of its own, the creation of which may be
-// deferred; see placeInWindow.
+// PlaceInDock places the Dockable into the workspace document dock as a tab of the document row, and brings the
+// workspace window to the front. If the group is one that is configured to open in its own window instead, and
+// forceIntoDock is false, the Dockable is given a window of its own, the creation of which may be deferred; see
+// placeInWindow.
 func PlaceInDock(dockable unison.Dockable, group dgroup.Group, forceIntoDock bool) {
 	InstallDockUndockCmd(dockable)
 	if !forceIntoDock && slices.Contains(gurps.GlobalSettings().OpenInWindow, group) {
@@ -525,24 +498,17 @@ func PlaceInDock(dockable unison.Dockable, group dgroup.Group, forceIntoDock boo
 	}
 	dockable.AsPanel().ClientData()[dockGroupClientDataKey] = group
 	defer showDocked(dockable)
-	dc := DefaultDockContainer()
-	if dc != nil {
-		if DockContainerHasGroup(dc, group) {
-			dc.Stack(dockable, -1)
-			return
-		}
-	}
-	if dc = DockContainerForGroup(Workspace.DocumentDock.Dock, group); dc != nil {
+	placeInDocumentRow(dockable)
+}
+
+// placeInDocumentRow adds the Dockable as a tab of the document row: the container holding the focus, or else the
+// first. The workspace never splits itself; only the user does, by dragging a tab to an edge.
+func placeInDocumentRow(dockable unison.Dockable) {
+	if dc := DefaultDockContainer(); dc != nil {
 		dc.Stack(dockable, -1)
 		return
 	}
-	s := side.Right
-	if group == dgroup.SubEditors {
-		if dc = DockContainerForGroup(Workspace.DocumentDock.Dock, dgroup.Editors); dc != nil {
-			s = side.Bottom
-		}
-	}
-	Workspace.DocumentDock.DockTo(dockable, dc, s)
+	Workspace.DocumentDock.DockTo(dockable, nil, side.Left)
 }
 
 // MoveDockableToWorkspace closes the window a dockable is in and places it within the workspace. If already in the
@@ -917,7 +883,7 @@ func saveDockableAs(d FileBackedDockable, extension string, fallbackDir func() s
 		return false
 	}
 	setUnmodifiedAndNewPath(filePath)
-	gurps.GlobalSettings().AddRecentFile(filePath)
+	recordWorkspaceRecentFile(filePath)
 	UpdateTitleForDockable(d)
 	return true
 }
@@ -1038,12 +1004,12 @@ func AttemptCloseForDockable(d unison.Dockable) bool {
 
 // closeTab closes d, a tab of dc, and keeps the keyboard focus somewhere it can be used from. The dock hands the focus
 // d held to a neighboring tab, but when d was the last tab in the document dock there is no neighbor to hand it to,
-// and the focus goes to the navigator instead, as it does at startup, rather than nowhere.
+// and the focus goes to the workspace's Library button instead, as it does at startup, rather than nowhere.
 func closeTab(dc *unison.DockContainer, d unison.Dockable) {
 	wnd := dc.Window() // Looked up first, since closing the last tab takes the container out of the window.
 	dc.Close(d)
 	if wnd != nil && wnd == Workspace.Window && wnd.CurrentFocus() == nil {
-		Workspace.Navigator.InitialFocus()
+		Workspace.Shell.focusDocuments()
 	}
 }
 

@@ -1,10 +1,22 @@
-# Explore the GCS Interface
+# Explore the GCS interface
 
-When you open GCS, you’ll see its main window with three key areas that you’ll use often:
+Use the main GCS window to switch between character sheets, reference material, and editors while you build a character.
 
-- **Menu bar:** Your main control center for commands and tools.
-- **Library Explorer:** A hub for browsing and managing your libraries and files.
-- **Document Workspace:** Where your character sheets, lists, and other documents appear while you work on them.
+## Workspace top bar
+
+The top bar sits above the document tabs. Select **Library** to search or browse your libraries. Select **Open…** to
+open a file from disk. The hint next to **Open…** shows your current keyboard shortcut for the library.
+
+## Start panel
+
+When no document tabs are open, the start panel offers **New Character Sheet**, **Open File…**, and **Open Library**.
+Select a file under **Recent Files** to reopen it. The panel shows up to five recent files.
+
+<img src="images/screenshots/workspace-start.png" alt="Start panel with three actions, a recent sheet, and a dashed drop hint" width="1400">
+
+You can also open a file from **File > Open…** or **File > Open Recent**. Drag files from your file manager anywhere
+onto the main GCS window to open them. The dashed area is a reminder, and dropping also works with documents or the
+library open.
 
 ## Menu bar
 
@@ -33,67 +45,62 @@ It includes:
 
 ## Library Explorer
 
-The [Library Explorer](Library%20Explorer) appears in the left sidebar and displays folders containing traits, skills,
-spells, and equipment, among other content.
+Select **Library** to search for files and for individual entries such as traits, skills, spells, or equipment.
+Select **Source tree** to browse the Master Library, User Library, and Favorites by folder. You can pin the library
+to keep it beside a sheet while you work.
 
-It contains:
+See [Library Explorer](Library%20Explorer) for search, filters, and ways to add entries to a character.
 
-- **Favorites:** Files and folders you've marked as favorites for quick access.
-- **User Library:** Your personal collection of custom content and character sheets.
-- **Master Library:** The official library of lists aligned with GURPS books.
+## Document workspace
 
-The **Library Explorer toolbar** gives you buttons to expand or collapse folders, create or configure a library, update
-the Master Library, manage folders and files, and mark favorites. Its search field finds files by name, and when a new
-version of GCS is available a **Software Update Available** button appears here too.
-
-For more details, see [Library Explorer](Library%20Explorer).
-
-## Document Workspace
-
-The Document Workspace is where everything you open in GCS appears: character sheets, templates, lists, editors, PDFs,
-and settings.
-
-### Windows
-
-Each document opens in its own **window** inside the workspace.
-
-You can:
-
-- Resize windows by dragging the dividers.
-- Scroll horizontally or vertically within a window.
-- Maximize a window to fill the whole workspace:
-  - Select **Maximize** ![maximize](images/icons/windowMaximize.svg) in the top-right corner of the window.
-  - Select **Restore** ![restore](images/icons/windowRestore.svg) to return to the side-by-side view.
+Character sheets, templates, lists, PDFs, settings, and editors open in the document workspace.
 
 ### Tabs
 
-When you open multiple documents, each appears in its own **tab** within a window and has its own **toolbar** for
-relevant actions, such as searching and filtering. Tabs make it easy to switch between documents without closing them.
+By default, documents open as tabs in a single row. The active document has a toolbar for relevant actions such as
+searching and filtering. To open certain document types in their own windows, use **Open in separate windows** in
+[General Settings](General%20Settings).
 
 - **Unsaved Changes:** An asterisk (`*`) in a tab's name means the document has unsaved changes. Save to remove the
   asterisk.
-- **Rearranging Tabs:** Drag tabs to reorder them within a window.
-- **Moving Tabs Between Windows:** Drag a tab to another window to group documents together.
-- **Splitting into New Windows:** Drag a tab away from the current window to create a separate one.
-- **Docking Options:** While dragging, a highlight shows where the window will be placed: side-by-side, top, bottom, or
-  any combination. This lets you customize your workspace layout.
+- **Rearranging Tabs:** Drag tabs along the row to reorder them.
+- **Splitting the workspace:** Drag a tab to the edge of the document area to view documents side by side or stacked.
 - **Undocking:** Select **Window > Undock From Workspace** to move the current tab into a window of its own, outside the
   main GCS window.
+
+### Editors
+
+Double-click an item on a sheet or in a list to open its editor in a tab. Select the sheet tab to return to the
+character. The editor stays open until you close it or finish editing.
+
+<img src="images/screenshots/editor-tab.png" alt="Broadsword skill editor open in a tab next to the Agal character sheet" width="1400">
 
 When a window is too narrow for a document's toolbar, the toolbar wraps onto more rows, with the search field filling
 the rest of the last row.
 
 > [!TIP]
-> Quickly close tabs by right-clicking a tab:
+> Right-click a tab to close several documents.
 >
 > - **Close Other Tabs** closes all tabs except the one you clicked.
 > - **Close All Tabs** closes every open tab in the window, including the one you clicked. This does not quit GCS.
 
 > [!NOTE]
 > With **Restore arrangement on start** turned on in [General Settings](General%20Settings), GCS reopens the documents
-> you had open, in the same arrangement, the next time it starts.
+> you had open the next time it starts. Tabs reopen together in one row.
 
-## Keyboard and screen readers
+## Keyboard shortcuts
+
+| Action | macOS | Windows and Linux |
+| --- | --- | --- |
+| **New character sheet** | Cmd+N | Ctrl+N |
+| **Open file** | Cmd+O | Ctrl+O |
+| **Open or toggle the library** | Cmd+K | Ctrl+K |
+| **Close the active tab** | Cmd+W | Ctrl+W |
+| **Move through results from the library search field** | Up Arrow / Down Arrow | Up Arrow / Down Arrow |
+| **Add the selected entry or open the selected file from the search field** | Return | Enter |
+| **Close the floating library or return focus to the document when pinned** | Escape | Escape |
+
+## Keyboard navigation and screen readers
 
 GCS works with screen readers (VoiceOver on macOS, Narrator, NVDA, and JAWS on Windows, and Orca on Linux) and can be
 driven from the keyboard:

@@ -1632,6 +1632,7 @@ func TestBuyingLeavesTheSheetEditable(t *testing.T) {
 		buyEnabled = buyEquipmentAction.EnabledCallback(buyEquipmentAction, nil)
 
 		d := showBuyDockable(sheet)
+		ActivateDockable(sheet) // The buy dockable is a tab in front of the sheet, whose commands a hidden sheet refuses.
 		during = readGates()
 		blockPanelIsList = sheet.blockPanel(gurps.BlockEquipmentKey) == unison.Paneler(sheet.CarriedEquipment)
 		dropTargetIsDockable = sheet.keyToPanel(equipmentDragKey) == d.AsPanel()

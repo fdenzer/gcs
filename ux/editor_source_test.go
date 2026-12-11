@@ -921,7 +921,10 @@ func stringFieldLabeled(p *unison.Panel, labelText string) *StringField {
 func openSourceMenu(t *testing.T, screen *unison.HeadlessScreen, wnd *unison.Window, d unison.Dockable) []*unison.Panel {
 	t.Helper()
 	var button *unison.Button
-	screen.Do(func() { button = buttonWithSVG(d.AsPanel(), svg.Database) })
+	screen.Do(func() {
+		bringTabForward(d) // Editors are tabs of one row, so the one whose menu is wanted must be in front.
+		button = buttonWithSVG(d.AsPanel(), svg.Database)
+	})
 	if button == nil {
 		t.Fatal("the editor has no source button")
 	}
@@ -1160,6 +1163,7 @@ func TestEditorDiscardAndSyncReachSubEditorsOfSubEditors(t *testing.T) {
 				e.editorData.Name = "Talons"
 				e.MarkModified(nil)
 			})
+			screen.Do(func() { bringTabForward(e) })
 			screen.Click(screen.PanelCenter(e.cancelButton))
 		}, reason: "Discarding the changes made to"},
 		{name: "sync", act: func(t *testing.T, screen *unison.HeadlessScreen, wnd *unison.Window, e *editor[*gurps.Trait, *gurps.TraitEditData]) {
@@ -1485,6 +1489,7 @@ func TestEditorSyncClosesItsSubEditors(t *testing.T) {
 		weaponEditor.editorData.Usage = "Swung"
 		weaponEditor.MarkModified(nil)
 	})
+	screen.Do(func() { bringTabForward(e) })
 	vttNotes := editorField(t, screen, e, "VTT Notes")
 	// Brought into view to be clicked on, which leaves the list of weapons out of view.
 	screen.Do(vttNotes.ScrollIntoView)
@@ -1701,7 +1706,12 @@ func TestEditorSyncTakesTheFocusFromAClosedSubEditor(t *testing.T) {
 	// changes.
 	syncDiscardingWeaponChanges := func() {
 		t.Helper()
-		chooseSyncWithSource(t, screen, wnd, e)
+		// The sync is made directly rather than from the source button, since reaching that button means bringing the
+		// editor's tab forward, which takes the focus from the weapon's editor that this test has hold of it.
+		if !screen.Post(e.syncWithSource) {
+			t.Fatal("Sync with Source could not be performed")
+		}
+		screen.Sync()
 		_, dialog := modalDialog(t, screen, wnd)
 		screen.Click(screen.PanelCenter(dialogButton(t, screen, dialog, unison.ModalResponseOK)))
 	}

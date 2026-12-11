@@ -210,6 +210,7 @@ func (p *PortraitPanel) acceptableDrag(di drag.Info) bool {
 				return true
 			}
 		}
+		return false
 	}
 	if di.HasURLs() {
 		return true

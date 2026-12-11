@@ -41,6 +41,7 @@ var (
 	listFilterDragKey          = unison.CreatePrivateDataType("gcs.list-filter")
 	defaultDragKey             = unison.CreatePrivateDataType("gcs.default")
 	levelCapDragKey            = unison.CreatePrivateDataType("gcs.level-cap")
+	libraryEntryDragKey        = unison.CreatePrivateDataType("gcs.library-entry")
 )
 
 var (
@@ -74,6 +75,7 @@ var allDragDataTypes = []*uti.DataType{
 	defaultDragKey,
 	levelCapDragKey,
 	nameableOptionDragKey,
+	libraryEntryDragKey,
 }
 
 // RegisterWindowDragTypes registers the supplied window as a target for every kind of drag payload GCS supports: the

@@ -1088,6 +1088,7 @@ func TestApplyModifierHeadless(t *testing.T) {
 	// selectModifier clicks the library's first row, Ranged, which selects it alone and puts the focus on the list.
 	selectModifier := func() {
 		t.Helper()
+		screen.Do(func() { ActivateDockable(library) }) // The documents are tabs of one row, so it must be in front.
 		screen.Click(cellScreenPoint(t, screen, wnd, library.table, 0, gurps.TraitModifierDescriptionColumn))
 		var enabled bool
 		screen.Do(func() {
@@ -1185,6 +1186,7 @@ func TestApplyModifierHeadless(t *testing.T) {
 	c.True(slices.Contains(contextMenuTitles(t, screen, wnd), applyModifierAction.Title),
 		"the modifier list's context menu must offer the command")
 	closeContextMenu(c, screen, wnd)
+	screen.Do(func() { ActivateDockable(sheet) })
 	screen.Click(cellScreenPoint(t, screen, wnd, sheet.Traits.Table, 0, gurps.TraitDescriptionColumn))
 	screen.KeyPress(unison.KeyF10, mod.Shift)
 	traitsMenu := contextMenuTitles(t, screen, wnd)

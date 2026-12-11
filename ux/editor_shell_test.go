@@ -175,7 +175,7 @@ func checkReturnedToSheet(t *testing.T, c check.Checker, screen *unison.Headless
 // The points editor is docked with the editors, beside the sheet it was opened from rather than in the sheet's own tab
 // group, and whichever way it is closed -- discarding with Escape, applying with Cmd-Return, or closing the tab and
 // discarding at the prompt -- makes the sheet current again and hands the focus back to the field that had it.
-func TestPointsEditorOpensBesideTheSheetAndReturnsToIt(t *testing.T) {
+func TestPointsEditorOpensAsATabAndReturnsToIt(t *testing.T) {
 	c := check.New(t)
 	screen, wnd := uxtest.StartHeadlessWorkspace(t, c)
 	sheet, ok := uxtest.OpenedByAction(t, screen, newCharacterSheetAction).(*Sheet)
@@ -214,7 +214,7 @@ func TestPointsEditorOpensBesideTheSheetAndReturnsToIt(t *testing.T) {
 	c.Equal(identityPanelNameFieldRefKey, focusKey, "along with the field that had the focus")
 	c.Equal(any(entity.ID), associatedID, "and what it edits, so that closing the sheet closes it too")
 	c.Equal(any(dgroup.Editors), group, "it is grouped with the editors")
-	c.False(sameContainer, "which are docked beside the sheet, not in its tab group")
+	c.True(sameContainer, "which are tabs of the sheet's own row, not a column of their own")
 	c.True(editorCurrent, "and is brought to the front")
 	c.True(focusInEditor, "with the focus within it")
 	c.True(promptForSave, "closing it prompts to save until a button settles the changes")
@@ -289,6 +289,12 @@ func TestEditorOpensScrolledToTheStart(t *testing.T) {
 	if !ok {
 		t.Fatal("New Character Sheet must open a character sheet")
 	}
+	screen.Do(func() { // A narrow window, so that the editor's content is wider than its view at 100%.
+		frame := wnd.FrameRect()
+		frame.Width = 520
+		wnd.SetFrameRect(frame)
+		wnd.ValidateLayout()
+	})
 	for _, scale := range []int{100, 300} {
 		uxtest.SwapForTest(t, &gurps.GlobalSettings().General.InitialEditorUIScale, scale)
 		var e *editor[*gurps.Trait, *gurps.TraitEditData]
@@ -386,6 +392,7 @@ func TestEditorApplyClosesItsSubEditorsFirst(t *testing.T) {
 		t.Fatal("New Character Sheet must open a character sheet")
 	}
 	trait, e, _ := openTraitEditorWithModifierEditor(t, screen, sheet)
+	screen.Do(func() { bringTabForward(e) }) // The sub-editors opened as tabs in front of it.
 	screen.Click(screen.PanelCenter(e.applyButton))
 	_, dialog := modalDialog(t, screen, wnd)
 	screen.Click(screen.PanelCenter(dialogButton(t, screen, dialog, unison.ModalResponseCancel)))
@@ -398,6 +405,7 @@ func TestEditorApplyClosesItsSubEditorsFirst(t *testing.T) {
 	c.Equal("Claws", name, "nothing has been applied to the trait")
 	c.Equal("Long", modifierName, "or to its modifier")
 
+	screen.Do(func() { bringTabForward(e) }) // The sub-editors opened as tabs in front of it.
 	screen.Click(screen.PanelCenter(e.applyButton))
 	_, dialog = modalDialog(t, screen, wnd)
 	screen.Click(screen.PanelCenter(dialogButton(t, screen, dialog, unison.ModalResponseOK)))
@@ -420,6 +428,7 @@ func TestEditorDiscardAsksItsSubEditorsToDiscard(t *testing.T) {
 		t.Fatal("New Character Sheet must open a character sheet")
 	}
 	trait, e, _ := openTraitEditorWithModifierEditor(t, screen, sheet)
+	screen.Do(func() { bringTabForward(e) }) // The sub-editors opened as tabs in front of it.
 	screen.Click(screen.PanelCenter(e.cancelButton))
 	_, dialog := modalDialog(t, screen, wnd)
 	var offersSave bool
@@ -435,6 +444,7 @@ func TestEditorDiscardAsksItsSubEditorsToDiscard(t *testing.T) {
 	c.Equal("Claws", name, "nothing has been applied to the trait")
 	c.Equal("Long", modifierName, "or to its modifier")
 
+	screen.Do(func() { bringTabForward(e) }) // The sub-editors opened as tabs in front of it.
 	screen.Click(screen.PanelCenter(e.cancelButton))
 	_, dialog = modalDialog(t, screen, wnd)
 	screen.Click(screen.PanelCenter(dialogButton(t, screen, dialog, unison.ModalResponseOK)))
@@ -500,4 +510,12 @@ func TestRestoreFocusSkipsTableScrolling(t *testing.T) {
 	plain := unison.NewPanel()
 	plain.SetFocusable(true)
 	restoreFocus(plain) // No window, so this must simply do nothing rather than panic.
+}
+
+// bringTabForward makes the dockable the front tab of its container without moving the keyboard focus, as the click on
+// the tab of an editor hidden by the sub-editors it opened would.
+func bringTabForward(d unison.Dockable) {
+	if dc := unison.Ancestor[*unison.DockContainer](d); dc != nil {
+		dc.SetCurrentDockable(d)
+	}
 }

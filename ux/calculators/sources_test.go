@@ -242,6 +242,7 @@ func TestSourcePopupOffersTheOpenSheets(t *testing.T) {
 
 	// open clicks the popup, which shows its menu, and returns what the popup then offers and the source it names.
 	open := func() (names []string, sheets []*ux.Sheet, source *ux.Sheet) {
+		screen.Do(func() { ux.ActivateDockable(calc) }) // The sheets opened as tabs in front of the calculators.
 		screen.Click(screen.PanelCenter(picker.popup))
 		screen.Do(func() {
 			for i := range picker.popup.ItemCount() {

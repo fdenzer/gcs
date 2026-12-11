@@ -117,15 +117,17 @@ The **Traits list** is where you add **advantages** ([B32](B32)) and **disadvant
 GCS includes hundreds of official traits, skills, spells, and equipment in the **Master Library** that are taken from
 GURPS books and other supplements.
 
-You can expand ![expand folder](images/icons/folderExpand.svg) the Master Library's folders from the **Library
-Explorer** on the left sidebar.
+Select **Library** above the tabs. Search for an item by name, or select **Source tree** to browse the Master Library’s
+folders. With your character sheet active, select an entry and choose **Add to sheet**. You can also pin the library
+and drag a result onto the sheet. See [Library Explorer](Library%20Explorer).
 
 Many items include notes and explanations, and when added to your sheet they automatically adjust stats and points for
 you.
 
 To open a list from the Master Library:
 
-1. On the Library Explorer, expand ![expand folder](images/icons/folderExpand.svg) the **Master Library**.
+1. Select **Library** above the tabs, select **Source tree**, and expand
+   ![expand folder](images/icons/folderExpand.svg) the **Master Library**.
 2. Browse to a folder containing lists.
 3. Double-click a list to open it.
    > **_Example:_** Expand **Master Library > Basic Set** to see content from _GURPS Basic Set: Characters_.
@@ -137,8 +139,7 @@ To open a list from the Master Library:
 > - **Tag Filter:** Use the **Any Tag** dropdown to show only items with a tag (e.g., Advantage, Disadvantage, spell
 >   college, etc.). The tags offered change based on the type of list.
 > - **Saved Filters:** Use the **No Filter** dropdown to apply a [saved filter](Saved%20Filters).
->
-> You can also type the name of a file in the Library Explorer's own **Search** field to find it quickly.
+
 
 ### Adding advantages and disadvantages
 

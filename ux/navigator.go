@@ -39,7 +39,6 @@ import (
 	"github.com/richardwilkes/unison/enums/align"
 	"github.com/richardwilkes/unison/enums/behavior"
 	"github.com/richardwilkes/unison/enums/mod"
-	"github.com/richardwilkes/unison/enums/side"
 	"github.com/rjeczalik/notify"
 )
 
@@ -944,6 +943,9 @@ func (n *Navigator) applyListing(listing *navigatorListing, tokens []*library.Mo
 	n.applySelectedPlaces(selection)
 	n.table.SizeColumnsToFit(true)
 	libraryFilterListingChanged()
+	if o := currentLibraryOverlay(); o != nil {
+		o.librariesListed()
+	}
 	n.prewarmContentCache()
 	n.refreshSearch()
 	for _, f := range afterward {
@@ -1091,6 +1093,11 @@ func (n *Navigator) handleSelectionDoubleClick() {
 			i18n.Text("%d files will be opened.", count)) != unison.ModalResponseOK {
 			return
 		}
+	}
+	if filesToOpen(selection) > 0 && Workspace.Shell != nil {
+		// The files open as tabs of the document row, which the library overlay, when the tree is shown in it, would
+		// hide.
+		Workspace.Shell.makeRoomForDocuments()
 	}
 	altered := false
 	text := n.search.field.Text()
@@ -1341,6 +1348,7 @@ func prepareForContentCacheWith[T gurps.Node[T]](data []T, text func(T) string) 
 type contentCacheEntry struct {
 	modTime time.Time
 	content string
+	items   []navigatorSearchEntry
 	size    int64
 	symlink bool // The path is a symlink, so the size and modification time are those of the file it points at
 }
@@ -1391,29 +1399,35 @@ func loadContentCacheEntry(p string) *contentCacheEntry {
 		entry.modTime = fi.ModTime()
 		entry.size = fi.Size()
 	}
-	xos.SafeCall(func() { entry.content = extractContentForCache(p) }, nil)
+	xos.SafeCall(func() { entry.content = extractContentAndEntriesForCache(p, &entry.items) }, nil)
 	return entry
 }
 
 // extractContentForCache extracts the searchable text of the file at the given path.
 func extractContentForCache(p string) string {
+	return extractContentAndEntriesForCache(p, nil)
+}
+
+// extractContentAndEntriesForCache is extractContentForCache, also appending an entry for each item of a list file, at
+// any depth, to entries when it isn't nil.
+func extractContentAndEntriesForCache(p string, entries *[]navigatorSearchEntry) string {
 	dir := os.DirFS(filepath.Dir(p))
 	fileName := filepath.Base(p)
 	var content string
 	switch gurps.FileInfoFor(p).UTI.Extensions[0] {
 	case gurps.EquipmentExt:
 		if data, err := gurps.NewEquipmentFromFile(dir, fileName); err == nil {
-			content = prepareForContentCache(data)
+			content = prepareNavigatorEntries(data, entries)
 		}
 	case gurps.EquipmentModifiersExt:
 		if data, err := gurps.NewEquipmentModifiersFromFile(dir, fileName); err == nil {
-			content = prepareForContentCache(data)
+			content = prepareNavigatorEntries(data, entries)
 		}
 	case gurps.NotesExt:
 		// Notes are the one kind of item whose text is resolved by running the scripts embedded in it, so wherever they
 		// are loaded below, the resolved text the file recorded is used instead (see Note.StringWithSavedCalc).
 		if data, err := gurps.NewNotesFromFileWithSavedCalc(dir, fileName); err == nil {
-			content = prepareForContentCacheWith(data, (*gurps.Note).StringWithSavedCalc)
+			content = prepareNavigatorEntriesWith(data, entries, (*gurps.Note).StringWithSavedCalc)
 		}
 	case gurps.SheetExt:
 		// The sheet is loaded without being recalculated, since only its text is wanted and recalculating -- which runs
@@ -1441,14 +1455,14 @@ func extractContentForCache(p string) string {
 			for _, one := range data {
 				one.TechLevel = nil
 			}
-			content = prepareForContentCache(data)
+			content = prepareNavigatorEntries(data, entries)
 		}
 	case gurps.SpellsExt:
 		if data, err := gurps.NewSpellsFromFile(dir, fileName); err == nil {
 			for _, one := range data {
 				one.TechLevel = nil
 			}
-			content = prepareForContentCache(data)
+			content = prepareNavigatorEntries(data, entries)
 		}
 	case gurps.TemplatesExt:
 		if data, err := gurps.NewTemplateFromFileWithSavedCalc(dir, fileName); err == nil {
@@ -1475,11 +1489,11 @@ func extractContentForCache(p string) string {
 		}
 	case gurps.TraitModifiersExt:
 		if data, err := gurps.NewTraitModifiersFromFile(dir, fileName); err == nil {
-			content = prepareForContentCache(data)
+			content = prepareNavigatorEntries(data, entries)
 		}
 	case gurps.TraitsExt:
 		if data, err := gurps.NewTraitsFromFile(dir, fileName); err == nil {
-			content = prepareForContentCache(data)
+			content = prepareNavigatorEntries(data, entries)
 		}
 	case uti.Markdown.Extensions[0]:
 		if data, err := os.ReadFile(p); err == nil {
@@ -1840,9 +1854,9 @@ func OpenFiles(filePaths []string) {
 	}
 }
 
-// DisplayNewDockable adds the Dockable to the dock, showing it there as PlaceInDock does, and gives it the focus. A
-// Dockable that is already on display -- the ancestry and name generator editors place themselves in the dock as they
-// are shown, so opening one of their files hands back an editor already in the dock -- is activated where it is.
+// DisplayNewDockable adds the Dockable to the document row as PlaceInDock does, and gives it the focus. A Dockable that
+// is already on display -- the ancestry and name generator editors place themselves in the dock as they are shown, so
+// opening one of their files hands back an editor already in the dock -- is activated where it is.
 func DisplayNewDockable(dockable unison.Dockable) {
 	if p := dockable.AsPanel(); p.Parent() != nil || p.Window() != nil {
 		ActivateDockable(dockable)
@@ -1850,7 +1864,6 @@ func DisplayNewDockable(dockable unison.Dockable) {
 	}
 	InstallDockUndockCmd(dockable)
 	defer focusDockableContent(dockable)
-	var dc *unison.DockContainer
 	if fbd, ok := dockable.(FileBackedDockable); ok {
 		var group *dgroup.Group
 		fi := gurps.FileInfoFor(fbd.BackingFilePath())
@@ -1894,15 +1907,8 @@ func DisplayNewDockable(dockable unison.Dockable) {
 			}
 			dockable.AsPanel().ClientData()[dockGroupClientDataKey] = *group
 		}
-		if dc = CurrentlyFocusedDockContainer(); dc == nil || !DockContainerHoldsExtension(dc, fi.GroupWith...) {
-			dc = LocateDockContainerForExtension(fi.GroupWith...)
-		}
 	}
-	if dc != nil {
-		dc.Stack(dockable, -1)
-	} else {
-		Workspace.DocumentDock.DockTo(dockable, nil, side.Right)
-	}
+	placeInDocumentRow(dockable)
 	showDocked(dockable)
 }
 
@@ -1930,7 +1936,7 @@ func OpenFile(filePath string, initialPage gurps.PageInfo) (dockable unison.Dock
 		Workspace.ErrorHandler(i18n.Text("Unable to open file:\n")+absPath, err)
 		return nil, false
 	}
-	gurps.GlobalSettings().AddRecentFile(absPath)
+	recordWorkspaceRecentFile(absPath)
 	DisplayNewDockable(d)
 	return d, false
 }

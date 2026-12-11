@@ -158,12 +158,15 @@ type grantLeveler interface {
 	restsOnSkill() bool
 }
 
-// grantItem is what a grant needs of its item, whatever its kind.
-type grantItem interface {
+// GrantItem is the part of a trait, skill or spell that a grant needs.
+type GrantItem interface {
 	Hashable
 	nameable.Filler
+	// ID returns the item's identifier.
 	ID() tid.TID
+	// GetSource returns the item's source.
 	GetSource() Source
+	// SyncWithSource updates the item from its source.
 	SyncWithSource()
 }
 
@@ -441,7 +444,7 @@ func (g *Grant) idleSummary(replacements map[string]string) string {
 }
 
 // Item returns the grant's copy of its Item, a trait, skill or spell, or nil if nothing has been chosen yet.
-func (g *Grant) Item() grantItem {
+func (g *Grant) Item() GrantItem {
 	switch {
 	case g.Type == feature.GrantTrait && g.Trait != nil:
 		return g.Trait

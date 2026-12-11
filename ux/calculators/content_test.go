@@ -28,8 +28,12 @@ import (
 func TestTextLabelLinksReachScreenReadersAndTheKeyboard(t *testing.T) {
 	c := check.New(t)
 	screen, wnd := uxtest.StartHeadlessWorkspace(t, c)
-	// Sharing the workspace with a sheet leaves the calculators narrow enough to wrap the note the links are read from.
+	// A narrow window leaves the calculators narrow enough to wrap the note the links are read from.
 	openNewCharacterSheet(t, screen)
+	screen.Do(func() {
+		wnd.SetFrameRect(geom.NewRect(0, 0, 640, 900))
+		wnd.ValidateLayout()
+	})
 	calc := openCalculator(t, screen)
 	demolition := calc.demolition
 	selectCalculatorTab(t, screen, calc, demolition)
