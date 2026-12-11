@@ -17,3 +17,6 @@
 /RELEASE_NOTES*.md
 /redundant-tests.md
 /bench/
+/.DS_Store
+/go/
+/Library/
