@@ -78,6 +78,24 @@ func benchEntity(b *testing.B) *gurps.Entity {
 	return gurpstest.NewLargeEntity(&size)
 }
 
+// benchSpellHeavyEntity builds a character with a large spell list and few unrelated rows, so spell-specific costs
+// remain visible instead of being averaged across every other part of the sheet.
+func benchSpellHeavyEntity(b *testing.B) *gurps.Entity {
+	b.Helper()
+	size := gurpstest.LargeEntitySize{
+		Traits: 8, Skills: 20, Spells: 2000, CarriedEquipment: 10, OtherEquipment: 4, PerContainer: 8,
+	}
+	e := gurpstest.NewLargeEntity(&size)
+	if attr, ok := e.Attributes.Set[gurps.DexterityID]; ok {
+		attr.SetMaximum(fxp.FromInteger(20))
+	}
+	if attr, ok := e.Attributes.Set[gurps.IntelligenceID]; ok {
+		attr.SetMaximum(fxp.FromInteger(20))
+	}
+	e.Recalculate()
+	return e
+}
+
 // cellDataFor computes the cell data of every row for each column, which is what a table does when it syncs.
 func cellDataFor[T gurps.Node[T]](rows []T, columns []int) {
 	for _, row := range rows {
@@ -117,6 +135,14 @@ func coldAndWarm(b *testing.B, e *gurps.Entity, fn func()) {
 
 func BenchmarkEntityRecalculate(b *testing.B) {
 	e := benchEntity(b)
+	for b.Loop() {
+		e.Recalculate()
+	}
+}
+
+func BenchmarkSpellHeavyEntityRecalculate(b *testing.B) {
+	e := benchSpellHeavyEntity(b)
+	b.ReportMetric(float64(len(leaves(e.Spells))), "spells")
 	for b.Loop() {
 		e.Recalculate()
 	}
@@ -163,6 +189,13 @@ func BenchmarkWeaponCellData(b *testing.B) {
 func BenchmarkSpellCellData(b *testing.B) {
 	e := benchEntity(b)
 	spells := leaves(e.Spells)
+	coldAndWarm(b, e, func() { cellDataFor(spells, spellPageColumns) })
+}
+
+func BenchmarkSpellHeavyCellData(b *testing.B) {
+	e := benchSpellHeavyEntity(b)
+	spells := leaves(e.Spells)
+	b.ReportMetric(float64(len(spells)), "spells")
 	coldAndWarm(b, e, func() { cellDataFor(spells, spellPageColumns) })
 }
 

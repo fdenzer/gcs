@@ -2,6 +2,7 @@
 * text=auto
 
 # Force text files to have LF
+*.sh text eol=lf
 *.go text eol=lf
 *.mod text eol=lf
 *.sum text eol=lf
