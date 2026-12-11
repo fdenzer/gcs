@@ -124,19 +124,6 @@ func (s *workspaceShell) pinned() bool {
 	return !s.compact && gurps.GlobalSettings().LibraryPinned
 }
 
-// setCompact switches between the library page and the wide workspace layout.
-func (s *workspaceShell) setCompact(compact bool) {
-	if s.compact == compact {
-		return
-	}
-	s.compact = compact
-	s.refreshShortcutHints()
-	if s.overlay != nil {
-		s.overlay.pinnedChanged()
-	}
-	s.MarkForLayoutAndRedraw()
-}
-
 // setPinned docks the library beside the documents, or puts it back over them, remembering the choice for the next
 // launch. The overlay is the same panel either way, so its query, filters, selection and scrolling are kept.
 func (s *workspaceShell) setPinned(pinned bool) {

@@ -14,6 +14,19 @@ import (
 	"github.com/richardwilkes/unison"
 )
 
+// setCompact switches between the library page and the wide workspace layout.
+func (s *workspaceShell) setCompact(compact bool) {
+	if s.compact == compact {
+		return
+	}
+	s.compact = compact
+	s.refreshShortcutHints()
+	if s.overlay != nil {
+		s.overlay.pinnedChanged()
+	}
+	s.MarkForLayoutAndRedraw()
+}
+
 // SetAndroidWorkspaceWidth selects the compact workspace when there is too little space for side-by-side panes.
 func SetAndroidWorkspaceWidth(width float32) {
 	Workspace.Shell.setCompact(width < 900)
