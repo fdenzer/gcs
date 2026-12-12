@@ -20,8 +20,8 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/display"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/progression"
 	"github.com/richardwilkes/gcs/v5/model/jio"
-	"github.com/richardwilkes/toolbox/v2/errs"
-	"github.com/richardwilkes/toolbox/v2/tid"
+	"github.com/richardwilkes/toolbox/v3/errs"
+	"github.com/richardwilkes/toolbox/v3/tid"
 )
 
 // SheetSettingsParts is a set of the parts of the SheetSettings, which a change reports to say what it altered, so

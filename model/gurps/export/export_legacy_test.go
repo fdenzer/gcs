@@ -24,7 +24,7 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/container"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/selfctrl"
 	"github.com/richardwilkes/gcs/v5/model/gurps/gurpstest"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 	"github.com/richardwilkes/unison"
 )
 

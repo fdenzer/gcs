@@ -15,9 +15,9 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/jio"
 	"github.com/richardwilkes/gcs/v5/model/library"
 	"github.com/richardwilkes/rpgtools/calendar"
-	"github.com/richardwilkes/toolbox/v2/errs"
-	"github.com/richardwilkes/toolbox/v2/xfilepath"
-	"github.com/richardwilkes/toolbox/v2/xrand"
+	"github.com/richardwilkes/toolbox/v3/errs"
+	"github.com/richardwilkes/toolbox/v3/xfilepath"
+	"github.com/richardwilkes/toolbox/v3/xrand"
 )
 
 // CalendarRef holds a named reference to a calendar.

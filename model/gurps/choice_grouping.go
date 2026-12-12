@@ -12,7 +12,7 @@ package gurps
 import (
 	"slices"
 
-	"github.com/richardwilkes/toolbox/v2/xreflect"
+	"github.com/richardwilkes/toolbox/v3/xreflect"
 )
 
 // choiceGrouping holds the template-only flag that makes a group inside a template choice only organize its options,

@@ -30,7 +30,7 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/wsel"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/wswitch"
 	"github.com/richardwilkes/gcs/v5/model/nameable"
-	"github.com/richardwilkes/toolbox/v2/tid"
+	"github.com/richardwilkes/toolbox/v3/tid"
 )
 
 // LargeEntitySizeEnvVar names the environment variable LargeEntitySizeFromEnv reads: a multiplier applied to

@@ -16,8 +16,8 @@ import (
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
 	"github.com/richardwilkes/rpgtools/dice"
-	"github.com/richardwilkes/toolbox/v2/errs"
-	"github.com/richardwilkes/toolbox/v2/xhash"
+	"github.com/richardwilkes/toolbox/v3/errs"
+	"github.com/richardwilkes/toolbox/v3/xhash"
 )
 
 // BonusDice is the dice of a weapon damage bonus: a complete dice specification, such as "1d", "2d3+1" or "2d+1x3",

@@ -15,8 +15,8 @@ import (
 
 	"github.com/richardwilkes/gcs/v5/early"
 	"github.com/richardwilkes/gcs/v5/model/gurps"
-	"github.com/richardwilkes/toolbox/v2/xflag"
-	"github.com/richardwilkes/toolbox/v2/xos"
+	"github.com/richardwilkes/toolbox/v3/xflag"
+	"github.com/richardwilkes/toolbox/v3/xos"
 )
 
 func main() {
@@ -25,7 +25,7 @@ func main() {
 	xos.AppCmdName = "prereq-counts"
 	xos.ExitIfErr(gurps.InitRollers())
 	xflag.SetUsage(nil, "A tool for updating the prerequisite field data in GURPS spell files.", "")
-	xflag.Parse()
+	xos.ExitIfErr(xflag.Parse())
 	for _, one := range flag.Args() {
 		fmt.Printf("Processing %s\n", one)
 		spells, err := gurps.NewSpellsFromFile(nil, one)

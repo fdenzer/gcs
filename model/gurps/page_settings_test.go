@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/paper"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestParsePageSizeUnits verifies that width and height come back in the units the size itself specifies, not always in

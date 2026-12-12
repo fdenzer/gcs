@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/ux/uxtest"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestHitLocationButtonsAddASubTableAndRemoveTheLocation verifies that a hit location's add button gives it a sub-table

@@ -13,7 +13,7 @@ import (
 	"encoding/json/v2"
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestCollegeListLoadsSorted verifies that colleges come back sorted from both the list and the legacy string formats,

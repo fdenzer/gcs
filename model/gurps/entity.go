@@ -38,11 +38,11 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/jio"
 	"github.com/richardwilkes/gcs/v5/model/kinds"
 	"github.com/richardwilkes/rpgtools/dice"
-	"github.com/richardwilkes/toolbox/v2/errs"
-	"github.com/richardwilkes/toolbox/v2/i18n"
-	"github.com/richardwilkes/toolbox/v2/tid"
-	"github.com/richardwilkes/toolbox/v2/xbytes"
-	"github.com/richardwilkes/toolbox/v2/xhash"
+	"github.com/richardwilkes/toolbox/v3/errs"
+	"github.com/richardwilkes/toolbox/v3/i18n"
+	"github.com/richardwilkes/toolbox/v3/tid"
+	"github.com/richardwilkes/toolbox/v3/xbytes"
+	"github.com/richardwilkes/toolbox/v3/xhash"
 	"github.com/zeebo/xxh3"
 )
 

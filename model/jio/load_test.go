@@ -18,7 +18,7 @@ import (
 	"testing/fstest"
 
 	"github.com/richardwilkes/gcs/v5/model/jio"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestReadHeader verifies that the header is taken from the top-level members alone, wherever they appear, that a

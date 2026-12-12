@@ -16,7 +16,7 @@ import (
 	"strings"
 
 	"github.com/richardwilkes/gcs/v5/model/nameable"
-	"github.com/richardwilkes/toolbox/v2/xhash"
+	"github.com/richardwilkes/toolbox/v3/xhash"
 )
 
 // Text holds the criteria for matching text.

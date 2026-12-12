@@ -14,7 +14,7 @@ import (
 	"encoding/json/v2"
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/errs"
+	"github.com/richardwilkes/toolbox/v3/errs"
 )
 
 const timeLayout = "Jan _2, 2006, 3:04 PM"

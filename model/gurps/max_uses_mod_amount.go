@@ -14,9 +14,9 @@ import (
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/maxusesmod"
-	"github.com/richardwilkes/toolbox/v2/xbytes"
-	"github.com/richardwilkes/toolbox/v2/xhash"
-	"github.com/richardwilkes/toolbox/v2/xreflect"
+	"github.com/richardwilkes/toolbox/v3/xbytes"
+	"github.com/richardwilkes/toolbox/v3/xhash"
+	"github.com/richardwilkes/toolbox/v3/xreflect"
 )
 
 // MaxUsesModAmount holds the amount portion of a maximum uses or maximum level adjustment. The Amount field encodes

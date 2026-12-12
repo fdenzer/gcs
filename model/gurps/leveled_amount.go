@@ -13,9 +13,9 @@ import (
 	"hash"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/i18n"
-	"github.com/richardwilkes/toolbox/v2/xhash"
-	"github.com/richardwilkes/toolbox/v2/xreflect"
+	"github.com/richardwilkes/toolbox/v3/i18n"
+	"github.com/richardwilkes/toolbox/v3/xhash"
+	"github.com/richardwilkes/toolbox/v3/xreflect"
 )
 
 // LeveledAmount holds an amount that can be either a fixed amount, or an amount per level.

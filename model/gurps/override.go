@@ -13,9 +13,9 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/richardwilkes/toolbox/v2/i18n"
-	"github.com/richardwilkes/toolbox/v2/xbytes"
-	"github.com/richardwilkes/toolbox/v2/xreflect"
+	"github.com/richardwilkes/toolbox/v3/i18n"
+	"github.com/richardwilkes/toolbox/v3/xbytes"
+	"github.com/richardwilkes/toolbox/v3/xreflect"
 )
 
 // Override is a Feature that replaces a field's value rather than adjusting it additively. Unlike a Bonus, overrides

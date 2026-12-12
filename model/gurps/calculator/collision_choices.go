@@ -11,7 +11,7 @@ package calculator
 
 import (
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/i18n"
+	"github.com/richardwilkes/toolbox/v3/i18n"
 )
 
 // CollisionShape is the shape of an object in a collision, which decides the type of damage it inflicts and whether it

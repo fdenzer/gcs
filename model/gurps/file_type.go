@@ -13,8 +13,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/richardwilkes/toolbox/v2/uti"
-	"github.com/richardwilkes/toolbox/v2/xstrings"
+	"github.com/richardwilkes/toolbox/v3/uti"
+	"github.com/richardwilkes/toolbox/v3/xstrings"
 	"github.com/richardwilkes/unison"
 )
 

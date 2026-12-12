@@ -13,7 +13,7 @@ import (
 	"hash"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/xhash"
+	"github.com/richardwilkes/toolbox/v3/xhash"
 )
 
 // Level provides a level & relative level pair, plus a tooltip.

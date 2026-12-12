@@ -15,7 +15,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // entity.wealthCarried and entity.wealthNotCarried sum the extended value of the carried and other equipment lists,

@@ -161,8 +161,8 @@ jobs:
 
       - name: Install i18n tool
         run: |
-          version=$(go list -m -f '{{.Version}}' github.com/richardwilkes/toolbox/v2)
-          go install "github.com/richardwilkes/toolbox/v2/cmd/i18n@${version}"
+          version=$(go list -m -f '{{.Version}}' github.com/richardwilkes/toolbox/v3)
+          go install "github.com/richardwilkes/toolbox/v3/cmd/i18n@${version}"
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Extract translation template

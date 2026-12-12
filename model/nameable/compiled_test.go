@@ -15,7 +15,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // A string that is in use must survive the cache's turnover, while strings seen only once are dropped.

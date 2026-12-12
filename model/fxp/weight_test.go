@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestWeightFromString verifies the pounds a text parses to, which pins the conversion of kg, lb, oz, tn and g to

@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/progression"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestDamageProgressionsAlwaysSetDiceMultiplier verifies that every progression produces dice with a multiplier of 1.

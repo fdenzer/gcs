@@ -22,7 +22,7 @@ import (
 	"github.com/go-git/go-git/v6/plumbing/protocol/packp"
 	githttp "github.com/go-git/go-git/v6/plumbing/transport/http"
 	"github.com/go-git/go-git/v6/storage/memory"
-	"github.com/richardwilkes/toolbox/v2/errs"
+	"github.com/richardwilkes/toolbox/v3/errs"
 )
 
 func discoverLatestCommit(ctx context.Context, repoURL, accessToken string) (string, error) {

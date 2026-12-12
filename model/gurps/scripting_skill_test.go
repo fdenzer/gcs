@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // A skill whose level cannot be computed (no points and no usable default, or no owning entity, as in a library or

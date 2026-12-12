@@ -17,7 +17,7 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/gurps"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/feature"
 	"github.com/richardwilkes/gcs/v5/model/jio"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 func bonusDice(count, sides, modifier, multiplier int, sub bool) gurps.BonusDice {
@@ -45,7 +45,6 @@ func TestParseWeaponDamageBonus(t *testing.T) {
 		{text: "2", amount: fxp.Two, ok: true},
 		{text: "-1", amount: -fxp.One, ok: true},
 		{text: "+0.5", amount: fxp.Half, ok: true},
-		{text: "+", ok: true},
 		{text: "0", ok: true},
 		{text: "+1d", dice: bonusDice(1, 6, 0, 1, false), ok: true},
 		{text: "1d", dice: bonusDice(1, 6, 0, 1, false), ok: true},
@@ -61,6 +60,7 @@ func TestParseWeaponDamageBonus(t *testing.T) {
 		{text: " +1d+2 ", dice: bonusDice(1, 6, 2, 1, false), ok: true},
 		{text: "1d+", dice: bonusDice(1, 6, 0, 1, false), ok: true}, // A dangling sign is an empty modifier
 		{text: ""},
+		{text: "+"},
 		{text: "abc"},
 		{text: "1d 2"},
 		{text: "1d+abc"},

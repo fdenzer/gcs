@@ -12,7 +12,7 @@ package gurps
 import (
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestTraverseVisitsDepthFirst verifies that Traverse visits each node before its children, and a node's descendants

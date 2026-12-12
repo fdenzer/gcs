@@ -15,7 +15,7 @@ import (
 
 	"github.com/dop251/goja"
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/xrand"
+	"github.com/richardwilkes/toolbox/v3/xrand"
 )
 
 func newScriptEntity(r *goja.Runtime, entity *Entity) *goja.Object {

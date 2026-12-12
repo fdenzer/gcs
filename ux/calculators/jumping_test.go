@@ -15,7 +15,7 @@ import (
 
 	"github.com/richardwilkes/gcs/v5/ux"
 	"github.com/richardwilkes/gcs/v5/ux/uxtest"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestJumpingCalculatorResults drives the jumping calculator inside a headless workspace the way a user would: it works

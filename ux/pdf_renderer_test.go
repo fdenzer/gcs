@@ -18,7 +18,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/geom"
+	"github.com/richardwilkes/toolbox/v3/geom"
 )
 
 // pdfTextSampleString is the one line of text pdfTextSamplePDF draws.

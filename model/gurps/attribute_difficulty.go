@@ -17,7 +17,7 @@ import (
 
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/difficulty"
 	"github.com/richardwilkes/gcs/v5/model/jio"
-	"github.com/richardwilkes/toolbox/v2/xhash"
+	"github.com/richardwilkes/toolbox/v3/xhash"
 )
 
 // AttributeDifficulty holds an attribute ID and a difficulty.

@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/updatecheck"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestInterval verifies that only the recurring options produce a non-zero interval.

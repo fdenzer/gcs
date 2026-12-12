@@ -18,7 +18,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestI18nTextArgsAreLiterals verifies that every i18n.Text call in the source tree is passed a string literal as its

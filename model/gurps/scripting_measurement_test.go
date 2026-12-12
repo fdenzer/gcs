@@ -16,7 +16,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestSSRTToYardsTableValues pins the Size/Speed/Range Table entries ssrtToYards produces, including the repeating

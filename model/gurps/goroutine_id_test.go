@@ -13,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestCurrentGoroutineID verifies the two properties per-goroutine state keyed by the ID depends on: every call from

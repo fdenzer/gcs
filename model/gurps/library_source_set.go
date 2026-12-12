@@ -16,7 +16,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/richardwilkes/toolbox/v2/xstrings"
+	"github.com/richardwilkes/toolbox/v3/xstrings"
 )
 
 // LibrarySourceSet is a named list of the library files a library filter view draws its rows from. Each entry's Path is

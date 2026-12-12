@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/nameable"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // A marker with several segments takes the first as its whole label, colons included, and the other non-empty ones as

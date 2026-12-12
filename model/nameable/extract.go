@@ -15,7 +15,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/richardwilkes/toolbox/v2/xmaps"
+	"github.com/richardwilkes/toolbox/v3/xmaps"
 )
 
 // EscapeRune is the fixed rune used to escape delimiters throughout this package.

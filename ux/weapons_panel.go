@@ -12,7 +12,7 @@ package ux
 import (
 	"github.com/richardwilkes/gcs/v5/model/gurps"
 	"github.com/richardwilkes/gcs/v5/model/kinds"
-	"github.com/richardwilkes/toolbox/v2/tid"
+	"github.com/richardwilkes/toolbox/v3/tid"
 )
 
 // weaponsPanel shows the melee or the ranged half of the weapons an item or a modifier holds. Both halves share the one

@@ -10,7 +10,7 @@
 package fxp
 
 import (
-	"github.com/richardwilkes/toolbox/v2/fixed/fixed64"
+	"github.com/richardwilkes/toolbox/v3/fixed/fixed64"
 )
 
 // Fraction is an alias for the fixed-point fractional type we are using.

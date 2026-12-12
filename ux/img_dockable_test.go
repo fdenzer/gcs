@@ -22,8 +22,8 @@ import (
 
 	"github.com/richardwilkes/canvas/codecs"
 	"github.com/richardwilkes/gcs/v5/ux/uxtest"
-	"github.com/richardwilkes/toolbox/v2/check"
-	"github.com/richardwilkes/toolbox/v2/uti"
+	"github.com/richardwilkes/toolbox/v3/check"
+	"github.com/richardwilkes/toolbox/v3/uti"
 	"github.com/richardwilkes/unison"
 )
 

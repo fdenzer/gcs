@@ -15,7 +15,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/rpgtools/dice"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestBodyHash verifies that a body's hash changes with any of its data, its locations' included, at any depth, since

@@ -276,7 +276,7 @@ esac
 # whatever that macOS release reserves for applications built for it.
 MACOS_SDK_VERSION=27.2
 
-LDFLAGS_ALL="-X github.com/richardwilkes/toolbox/v2/xos.AppVersion=$RELEASE $EXTRA_LD_FLAGS"
+LDFLAGS_ALL="-X github.com/richardwilkes/toolbox/v3/xos.AppVersion=$RELEASE $EXTRA_LD_FLAGS"
 STD_FLAGS="-v -buildvcs=true $EXTRA_BUILD_FLAGS"
 
 if [ "$BUILD_GEN"x == "1x" ]; then
@@ -291,7 +291,7 @@ if [ "$I18N"x == "1x" ]; then
 	i18n $(go list -f "{{.Dir}}" -m github.com/richardwilkes/canvas) \
 		$(go list -f "{{.Dir}}" -m github.com/richardwilkes/pdfview) \
 		$(go list -f "{{.Dir}}" -m github.com/richardwilkes/rpgtools) \
-		$(go list -f "{{.Dir}}" -m github.com/richardwilkes/toolbox/v2) \
+		$(go list -f "{{.Dir}}" -m github.com/richardwilkes/toolbox/v3) \
 		$(go list -f "{{.Dir}}" -m github.com/richardwilkes/unison) \
 		.
 fi

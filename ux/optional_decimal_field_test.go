@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 	"github.com/richardwilkes/unison/accessibility"
 )
 
@@ -34,10 +34,10 @@ func TestOptionalDecimalFieldBlankMeansNone(t *testing.T) {
 
 // TestOptionalDecimalFieldKeepsItsValueForTextItCannotParse verifies that text a focused field can't parse, such as
 // pasted text or the start of a number, a sign or a decimal point by itself, which is typed as it would be on the way
-// to a number and which fxp.FromString takes for zero, shows as invalid without changing the value, rather than
-// clearing it to none or committing the zero; that undoing an edit made over such text restores the value from before
-// it; that leaving the field puts the value's text back; and that an assistive technology handing such text to the
-// field without the focus is refused. Text that is not the start of a number is refused when typed.
+// to a number, shows as invalid without changing the value, rather than clearing it to none or committing a zero; that
+// undoing an edit made over such text restores the value from before it; that leaving the field puts the value's text
+// back; and that an assistive technology handing such text to the field without the focus is refused. Text that is not
+// the start of a number is refused when typed.
 func TestOptionalDecimalFieldKeepsItsValueForTextItCannotParse(t *testing.T) {
 	ten := optionalDecimal{value: fxp.Ten, present: true}
 	for _, one := range []struct {

@@ -17,7 +17,7 @@ import (
 	"strings"
 
 	"github.com/richardwilkes/gcs/v5/model/jio"
-	"github.com/richardwilkes/toolbox/v2/errs"
+	"github.com/richardwilkes/toolbox/v3/errs"
 )
 
 // Length contains a real-world length value with its units.

@@ -12,7 +12,7 @@ package ux
 import (
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 func TestParseRulesLookupData(t *testing.T) {

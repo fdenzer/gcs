@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // The table of contents parses and lists every page, so none is reachable only by a link.

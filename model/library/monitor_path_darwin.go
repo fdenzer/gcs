@@ -16,7 +16,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/richardwilkes/toolbox/v2/xio"
+	"github.com/richardwilkes/toolbox/v3/xio"
 )
 
 // darwinPathMax is PATH_MAX from <sys/syslimits.h>, the most F_GETPATH will write.
