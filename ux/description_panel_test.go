@@ -13,8 +13,8 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/gurps"
-	"github.com/richardwilkes/toolbox/v2/check"
-	"github.com/richardwilkes/toolbox/v2/geom"
+	"github.com/richardwilkes/toolbox/v3/check"
+	"github.com/richardwilkes/toolbox/v3/geom"
 )
 
 // The Description block's bands come from the rows of its first column, which follows the heading. The heading has no

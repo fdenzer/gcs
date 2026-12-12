@@ -20,11 +20,11 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/grantadjust"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/grantmerge"
 	"github.com/richardwilkes/gcs/v5/model/nameable"
-	"github.com/richardwilkes/toolbox/v2/i18n"
-	"github.com/richardwilkes/toolbox/v2/tid"
-	"github.com/richardwilkes/toolbox/v2/xbytes"
-	"github.com/richardwilkes/toolbox/v2/xhash"
-	"github.com/richardwilkes/toolbox/v2/xreflect"
+	"github.com/richardwilkes/toolbox/v3/i18n"
+	"github.com/richardwilkes/toolbox/v3/tid"
+	"github.com/richardwilkes/toolbox/v3/xbytes"
+	"github.com/richardwilkes/toolbox/v3/xhash"
+	"github.com/richardwilkes/toolbox/v3/xreflect"
 	"github.com/zeebo/xxh3"
 )
 
@@ -158,8 +158,8 @@ type grantLeveler interface {
 	restsOnSkill() bool
 }
 
-// grantItem is what a grant needs of its item, whatever its kind.
-type grantItem interface {
+// GrantItem is what a grant needs of its item, whatever its kind.
+type GrantItem interface {
 	Hashable
 	nameable.Filler
 	ID() tid.TID
@@ -441,7 +441,7 @@ func (g *Grant) idleSummary(replacements map[string]string) string {
 }
 
 // Item returns the grant's copy of its Item, a trait, skill or spell, or nil if nothing has been chosen yet.
-func (g *Grant) Item() grantItem {
+func (g *Grant) Item() GrantItem {
 	switch {
 	case g.Type == feature.GrantTrait && g.Trait != nil:
 		return g.Trait

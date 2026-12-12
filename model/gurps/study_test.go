@@ -17,7 +17,7 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/fxp"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/study"
 	"github.com/richardwilkes/gcs/v5/model/jio"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestCloneStudyList verifies the shared study deep-copy: an empty list clones to nil and each session is copied so the

@@ -15,8 +15,8 @@ import (
 
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/updatecheck"
 	"github.com/richardwilkes/gcs/v5/ux/uxtest"
-	"github.com/richardwilkes/toolbox/v2/check"
-	"github.com/richardwilkes/toolbox/v2/xos"
+	"github.com/richardwilkes/toolbox/v3/check"
+	"github.com/richardwilkes/toolbox/v3/xos"
 )
 
 // recordedTick is one request the periodicCheck made of its scheduler.

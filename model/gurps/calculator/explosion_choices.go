@@ -9,7 +9,7 @@
 
 package calculator
 
-import "github.com/richardwilkes/toolbox/v2/i18n"
+import "github.com/richardwilkes/toolbox/v3/i18n"
 
 // ExplosionEnvironmentChoice names a medium a blast can spread through, which decides how fast the collateral damage
 // falls off with distance (BX414-BX415).

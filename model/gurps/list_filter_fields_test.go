@@ -18,7 +18,7 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/fxp"
 	"github.com/richardwilkes/gcs/v5/model/gurps"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/eqcontainer"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // includingDisabled returns the condition with its IncludeDisabled set.

@@ -18,7 +18,7 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/layoutnode"
 	"github.com/richardwilkes/gcs/v5/model/jio"
 	"github.com/richardwilkes/gcs/v5/model/paper"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // factoryLayoutTree is the tree FactorySheetLayout produces, in the form SheetLayoutNode.String renders.

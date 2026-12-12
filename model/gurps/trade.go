@@ -16,7 +16,7 @@ import (
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
 	"github.com/richardwilkes/gcs/v5/model/jio"
-	"github.com/richardwilkes/toolbox/v2/tid"
+	"github.com/richardwilkes/toolbox/v3/tid"
 )
 
 // MoneyTag is the tag that marks carried equipment as money that buying can pay with.

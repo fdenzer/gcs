@@ -9,7 +9,7 @@
 
 package gurps
 
-import "github.com/richardwilkes/toolbox/v2/xreflect"
+import "github.com/richardwilkes/toolbox/v3/xreflect"
 
 // Preconfigurable interface for objects that can have their selections and substitutions marked as preconfigured.
 type Preconfigurable interface {

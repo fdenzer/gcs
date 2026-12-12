@@ -16,7 +16,7 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/container"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/eqcontainer"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/picker"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 	uncheck "github.com/richardwilkes/unison/enums/check"
 )
 

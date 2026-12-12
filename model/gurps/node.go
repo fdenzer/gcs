@@ -23,9 +23,9 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/fxp"
 	"github.com/richardwilkes/gcs/v5/model/jio"
 	"github.com/richardwilkes/gcs/v5/model/nameable"
-	"github.com/richardwilkes/toolbox/v2/tid"
-	"github.com/richardwilkes/toolbox/v2/xhash"
-	"github.com/richardwilkes/toolbox/v2/xreflect"
+	"github.com/richardwilkes/toolbox/v3/tid"
+	"github.com/richardwilkes/toolbox/v3/xhash"
+	"github.com/richardwilkes/toolbox/v3/xreflect"
 )
 
 // DataOwner defines the methods required of data owners.

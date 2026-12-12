@@ -14,7 +14,7 @@ import (
 	"unicode"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/i18n"
+	"github.com/richardwilkes/toolbox/v3/i18n"
 	"github.com/richardwilkes/unison"
 	"github.com/richardwilkes/unison/accessibility"
 	"github.com/richardwilkes/unison/enums/align"
@@ -88,8 +88,7 @@ func (f *OptionalDecimalField) mustParse(text string) optionalDecimal {
 }
 
 // parseOptionalDecimal returns the value the text holds, which is none for blank text, and whether the field can parse
-// the text at all. Text with no digit, such as a sign or a decimal point by itself, which fxp.FromString takes for
-// zero, is only the start of a number.
+// the text at all. Text with no digit, such as a sign or a decimal point by itself, is only the start of a number.
 func parseOptionalDecimal(text string) (optionalDecimal, bool) {
 	text = strings.TrimSpace(text)
 	if text == "" {
@@ -112,7 +111,7 @@ func formatOptionalDecimal(value optionalDecimal) string {
 func (f *OptionalDecimalField) runeTyped(ch rune) bool {
 	if !unicode.IsControl(ch) {
 		if text := strings.TrimSpace(string(f.RunesIfPasted([]rune{ch}))); text != "" && text != "-" && text != "+" {
-			if _, err := fxp.FromString(text); err != nil {
+			if _, err := fxp.FromString(withDigit(text)); err != nil {
 				Beep()
 				return false
 			}

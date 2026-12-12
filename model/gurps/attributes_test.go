@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/attribute"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestResolveWithAttributeDefsLeavesTheEntityAlone verifies that what runs with other attribute definitions in place

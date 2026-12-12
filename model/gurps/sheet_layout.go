@@ -18,9 +18,9 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/layoutedge"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/layoutnode"
 	"github.com/richardwilkes/gcs/v5/model/paper"
-	"github.com/richardwilkes/toolbox/v2/i18n"
-	"github.com/richardwilkes/toolbox/v2/xhash"
-	"github.com/richardwilkes/toolbox/v2/xstrings"
+	"github.com/richardwilkes/toolbox/v3/i18n"
+	"github.com/richardwilkes/toolbox/v3/xhash"
+	"github.com/richardwilkes/toolbox/v3/xstrings"
 )
 
 // Block keys. Each one identifies a single top-level block on the sheet. The ten list keys keep the exact string values

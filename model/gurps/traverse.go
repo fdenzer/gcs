@@ -12,7 +12,7 @@ package gurps
 import (
 	"slices"
 
-	"github.com/richardwilkes/toolbox/v2/xreflect"
+	"github.com/richardwilkes/toolbox/v3/xreflect"
 )
 
 type traversalData[T Node[T]] struct {

@@ -13,7 +13,7 @@ import (
 	"encoding/json/v2"
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestLoadingASheetClearsPreconfigured verifies that a character sheet or a loot sheet clears the preconfigured mark on

@@ -18,9 +18,9 @@ import (
 	"io/fs"
 	"os"
 
-	"github.com/richardwilkes/toolbox/v2/errs"
-	"github.com/richardwilkes/toolbox/v2/i18n"
-	"github.com/richardwilkes/toolbox/v2/xio"
+	"github.com/richardwilkes/toolbox/v3/errs"
+	"github.com/richardwilkes/toolbox/v3/i18n"
+	"github.com/richardwilkes/toolbox/v3/xio"
 )
 
 // InvalidFileData returns a message indicating that the file contains invalid data.

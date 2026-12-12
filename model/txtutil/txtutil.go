@@ -9,7 +9,7 @@
 
 package txtutil
 
-import "github.com/richardwilkes/toolbox/v2/xreflect"
+import "github.com/richardwilkes/toolbox/v3/xreflect"
 
 // LineBuilder is an interface that can be used to build a line of text.
 type LineBuilder interface {

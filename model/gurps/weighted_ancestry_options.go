@@ -9,7 +9,7 @@
 
 package gurps
 
-import "github.com/richardwilkes/toolbox/v2/xrand"
+import "github.com/richardwilkes/toolbox/v3/xrand"
 
 // WeightedAncestryOptions is a set of AncestryOptions that has a weight associated with it.
 type WeightedAncestryOptions struct {

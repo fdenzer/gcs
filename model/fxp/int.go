@@ -12,9 +12,9 @@ package fxp
 import (
 	"time"
 
-	"github.com/richardwilkes/toolbox/v2/fixed"
-	"github.com/richardwilkes/toolbox/v2/fixed/fixed64"
-	"github.com/richardwilkes/toolbox/v2/xmath"
+	"github.com/richardwilkes/toolbox/v3/fixed"
+	"github.com/richardwilkes/toolbox/v3/fixed/fixed64"
+	"github.com/richardwilkes/toolbox/v3/xmath"
 )
 
 // Common values that can be reused.

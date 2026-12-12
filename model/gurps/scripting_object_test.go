@@ -16,8 +16,8 @@ import (
 
 	"github.com/dop251/goja"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/display"
-	"github.com/richardwilkes/toolbox/v2/check"
-	"github.com/richardwilkes/toolbox/v2/tid"
+	"github.com/richardwilkes/toolbox/v3/check"
+	"github.com/richardwilkes/toolbox/v3/tid"
 )
 
 // The members Object.prototype supplies must be reachable from the objects handed to scripts. goja consults a dynamic

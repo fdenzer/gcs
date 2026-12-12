@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestFall verifies the fall rules of BX431 as the calculator combines them: the velocity from the Falling Velocity

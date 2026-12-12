@@ -13,7 +13,7 @@ import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 
-	"github.com/richardwilkes/toolbox/v2/errs"
+	"github.com/richardwilkes/toolbox/v3/errs"
 )
 
 // unmarshalTypedList decodes a JSON array of polymorphic objects, each of which carries a "type" key naming its

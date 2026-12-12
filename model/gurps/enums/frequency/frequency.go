@@ -14,7 +14,7 @@ import (
 	"slices"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/i18n"
+	"github.com/richardwilkes/toolbox/v3/i18n"
 )
 
 // Possible Frequency values.

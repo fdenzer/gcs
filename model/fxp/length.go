@@ -16,8 +16,8 @@ import (
 	"strings"
 
 	"github.com/richardwilkes/gcs/v5/model/jio"
-	"github.com/richardwilkes/toolbox/v2/errs"
-	"github.com/richardwilkes/toolbox/v2/xmath"
+	"github.com/richardwilkes/toolbox/v3/errs"
+	"github.com/richardwilkes/toolbox/v3/xmath"
 )
 
 // Length contains a fixed-point value in inches. Metric conversions use a simplified 2.5 cm per inch, rather than the

@@ -12,7 +12,7 @@ package gurps
 import (
 	"reflect"
 
-	"github.com/richardwilkes/toolbox/v2/tid"
+	"github.com/richardwilkes/toolbox/v3/tid"
 )
 
 // NodeIdentities maps node IDs to the objects that carry them, so that a list put back from its serialized form can

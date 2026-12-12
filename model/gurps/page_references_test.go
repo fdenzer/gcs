@@ -17,7 +17,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/jio"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // A null in place of a page reference -- which a hand-edited or damaged file may hold, and which decodes without error

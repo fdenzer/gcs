@@ -18,7 +18,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/richardwilkes/toolbox/v2/errs"
+	"github.com/richardwilkes/toolbox/v3/errs"
 )
 
 // HomePage is the page the User Guide opens at.

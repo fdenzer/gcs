@@ -11,7 +11,7 @@ package ux
 
 import (
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/errs"
+	"github.com/richardwilkes/toolbox/v3/errs"
 )
 
 // DecimalField is a field that holds a decimal (fixed-point) number.

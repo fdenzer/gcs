@@ -13,7 +13,7 @@ import (
 	"strings"
 
 	"github.com/dop251/goja"
-	"github.com/richardwilkes/toolbox/v2/xreflect"
+	"github.com/richardwilkes/toolbox/v3/xreflect"
 )
 
 func deferredNewScriptWeapon(w *Weapon) ScriptSelfProvider {

@@ -15,7 +15,7 @@ import (
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
 	"github.com/richardwilkes/gcs/v5/model/gurps"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 	"github.com/richardwilkes/unison"
 	"github.com/richardwilkes/unison/accessibility"
 )
@@ -196,10 +196,10 @@ func TestNumericFieldRefusesValuesAboveItsMaximum(t *testing.T) {
 }
 
 // TestNumericFieldKeepsItsValueForTextItCannotParse verifies that text a focused field can't parse, such as pasted text
-// or the start of a number, a sign or a decimal point by itself, which is typed as it would be on the way to a number
-// and which the decimal extractor takes for zero, shows as invalid without changing the value, rather than committing
-// the zero a failed parse gives; that undoing an edit made over such text restores the value from before it; and that
-// leaving the field puts the value's text back. Text that is not the start of a number is refused when typed.
+// or the start of a number, a sign or a decimal point by itself, which is typed as it would be on the way to a number,
+// shows as invalid without changing the value, rather than committing the zero a failed parse gives; that undoing an
+// edit made over such text restores the value from before it; and that leaving the field puts the value's text back.
+// Text that is not the start of a number is refused when typed.
 func TestNumericFieldKeepsItsValueForTextItCannotParse(t *testing.T) {
 	for _, one := range []struct {
 		text  string

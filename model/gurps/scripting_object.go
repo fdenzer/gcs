@@ -16,7 +16,7 @@ import (
 
 	"github.com/dop251/goja"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/display"
-	"github.com/richardwilkes/toolbox/v2/tid"
+	"github.com/richardwilkes/toolbox/v3/tid"
 )
 
 var _ goja.DynamicObject = &ScriptObject{}

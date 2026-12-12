@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/rpgtools/dice"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // A number supplied by a script must narrow to an int identically on every architecture. Go leaves the conversion of an

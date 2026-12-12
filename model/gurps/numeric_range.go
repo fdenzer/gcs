@@ -16,7 +16,7 @@ import (
 
 	"github.com/richardwilkes/gcs/v5/model/criteria"
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/xstrings"
+	"github.com/richardwilkes/toolbox/v3/xstrings"
 )
 
 // NumericRange is the span of values something may end up having once every choice it defines has been made: the

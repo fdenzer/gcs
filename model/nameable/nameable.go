@@ -14,7 +14,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/richardwilkes/toolbox/v2/i18n"
+	"github.com/richardwilkes/toolbox/v3/i18n"
 )
 
 // Unset is a sentinel value used in the nameables map produced by Extract to indicate that a marker has no recorded

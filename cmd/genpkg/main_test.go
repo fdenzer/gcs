@@ -20,7 +20,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/ux"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 func TestMain(m *testing.M) {

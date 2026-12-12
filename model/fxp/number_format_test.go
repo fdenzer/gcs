@@ -13,7 +13,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestDecimalPlaceDefaultIsAsNeeded pins the enum's zero value to AsNeeded, which is what makes a NumberFormat's zero

@@ -15,7 +15,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/runmode"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 func TestExclusiveModeMsg(t *testing.T) {

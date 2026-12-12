@@ -15,7 +15,7 @@ import (
 	"hash"
 
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/feature"
-	"github.com/richardwilkes/toolbox/v2/xhash"
+	"github.com/richardwilkes/toolbox/v3/xhash"
 )
 
 var _ Bonus = &SpellPointBonus{}

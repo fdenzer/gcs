@@ -9,7 +9,7 @@
 
 package gurps
 
-import "github.com/richardwilkes/toolbox/v2/i18n"
+import "github.com/richardwilkes/toolbox/v3/i18n"
 
 // NoAdditionalModifiers returns a message indicating that there are no additional modifiers.
 func NoAdditionalModifiers() string {

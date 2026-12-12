@@ -9,7 +9,7 @@
 
 package early
 
-import "github.com/richardwilkes/toolbox/v2/xos"
+import "github.com/richardwilkes/toolbox/v3/xos"
 
 // Configure sets the app-wide identity data. It lives in its own package so the helper commands can use it too.
 func Configure() {

@@ -22,7 +22,7 @@ import (
 	"time"
 
 	"github.com/richardwilkes/gcs/v5/model/jio"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestLibrariesNilReadsBehaveLikeAnEmptySet verifies that the read accessors are safe on a nil *Libraries. A settings

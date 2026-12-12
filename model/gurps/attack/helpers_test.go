@@ -9,7 +9,7 @@
 
 package attack_test
 
-import "github.com/richardwilkes/toolbox/v2/check"
+import "github.com/richardwilkes/toolbox/v3/check"
 
 // parseCase pairs an input with the string a weapon field parsed from it is expected to render as.
 type parseCase struct {

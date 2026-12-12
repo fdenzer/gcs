@@ -13,8 +13,8 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/gurps"
-	"github.com/richardwilkes/toolbox/v2/check"
-	"github.com/richardwilkes/toolbox/v2/tid"
+	"github.com/richardwilkes/toolbox/v3/check"
+	"github.com/richardwilkes/toolbox/v3/tid"
 )
 
 // TestNewTOCGivesEachBookmarkALastingIDOfItsOwn verifies that each bookmark of a PDF's table of contents gets an ID of

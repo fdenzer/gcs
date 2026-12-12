@@ -15,7 +15,7 @@ import (
 	"strings"
 
 	"github.com/richardwilkes/gcs/v5/model/jio"
-	"github.com/richardwilkes/toolbox/v2/xmath"
+	"github.com/richardwilkes/toolbox/v3/xmath"
 )
 
 // Weight contains a fixed-point value in pounds.

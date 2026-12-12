@@ -12,7 +12,7 @@ package fxp
 import (
 	"strings"
 
-	"github.com/richardwilkes/toolbox/v2/fixed/fixed64"
+	"github.com/richardwilkes/toolbox/v3/fixed/fixed64"
 )
 
 // NumberFormat describes how a fixed-point value should be rendered for display. The zero value renders values

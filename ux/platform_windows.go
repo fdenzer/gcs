@@ -20,10 +20,10 @@ import (
 
 	"github.com/richardwilkes/gcs/v5/model/gurps"
 	"github.com/richardwilkes/gcs/v5/ux/svg"
-	"github.com/richardwilkes/toolbox/v2/errs"
-	"github.com/richardwilkes/toolbox/v2/ximage"
-	"github.com/richardwilkes/toolbox/v2/ximage/ico"
-	"github.com/richardwilkes/toolbox/v2/xos"
+	"github.com/richardwilkes/toolbox/v3/errs"
+	"github.com/richardwilkes/toolbox/v3/ximage"
+	"github.com/richardwilkes/toolbox/v3/ximage/ico"
+	"github.com/richardwilkes/toolbox/v3/xos"
 	"golang.org/x/sys/windows/registry"
 )
 

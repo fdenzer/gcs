@@ -13,9 +13,9 @@ import (
 	"flag"
 
 	"github.com/richardwilkes/gcs/v5/early"
-	"github.com/richardwilkes/toolbox/v2/xflag"
-	"github.com/richardwilkes/toolbox/v2/xos"
-	"github.com/richardwilkes/toolbox/v2/xyaml"
+	"github.com/richardwilkes/toolbox/v3/xflag"
+	"github.com/richardwilkes/toolbox/v3/xos"
+	"github.com/richardwilkes/toolbox/v3/xyaml"
 	"github.com/richardwilkes/unison/cmd/upack/packager"
 )
 
@@ -28,7 +28,7 @@ func main() {
 	xflag.SetUsage(nil, "A tool for packaging "+baseAppName+" for distribution.", "")
 	release := flag.String("release", "", "The release `version` (e.g. \"1.2.3\") to package")
 	createDist := flag.Bool("dist", false, "Enable creation of a distribution package")
-	xflag.Parse()
+	xos.ExitIfErr(xflag.Parse())
 	if *release == "" {
 		xos.ExitWithMsg("A release version must be specified.")
 	}

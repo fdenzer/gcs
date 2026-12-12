@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // A spell whose level CalculateSpellLevel cannot compute, because it has no owning entity (as happens for library and

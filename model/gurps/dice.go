@@ -11,7 +11,7 @@ package gurps
 
 import (
 	"github.com/richardwilkes/rpgtools/dice"
-	"github.com/richardwilkes/toolbox/v2/xrand"
+	"github.com/richardwilkes/toolbox/v3/xrand"
 )
 
 // Pre-configured dice rollers.

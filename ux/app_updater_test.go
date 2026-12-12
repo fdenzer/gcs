@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // The updater finds a release's files, and the installation it replaces, by the names the packager gave them, so the

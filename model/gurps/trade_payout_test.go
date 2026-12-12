@@ -15,7 +15,7 @@ import (
 	"testing"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // TestPayoutForIsExact verifies that PayoutFor pays as close to the target as it can without exceeding it, with the

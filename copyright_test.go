@@ -15,7 +15,7 @@ import (
 	"path"
 	"testing"
 
-	"github.com/richardwilkes/toolbox/v2/check"
+	"github.com/richardwilkes/toolbox/v3/check"
 )
 
 // copyrightMarker is a line every source file's MPL 2.0 header contains. The year range in the first line varies, so

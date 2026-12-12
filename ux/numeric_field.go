@@ -14,8 +14,8 @@ import (
 	"unicode"
 
 	"github.com/richardwilkes/gcs/v5/model/fxp"
-	"github.com/richardwilkes/toolbox/v2/i18n"
-	"github.com/richardwilkes/toolbox/v2/xmath"
+	"github.com/richardwilkes/toolbox/v3/i18n"
+	"github.com/richardwilkes/toolbox/v3/xmath"
 	"github.com/richardwilkes/unison"
 	"github.com/richardwilkes/unison/accessibility"
 	"github.com/richardwilkes/unison/enums/mod"
@@ -243,7 +243,7 @@ func (f *NumericField[T]) mustExtract(s string) T {
 }
 
 // extractValid returns the value the text holds, which may lie outside of the field's range, and whether the field can
-// parse the text at all. Text with no digit, such as a sign or a decimal point by itself, which some extractors take
+// parse the text at all. Text with no digit, such as a sign or a decimal point by itself, which an extractor may take
 // for zero, is only the start of a number.
 func (f *NumericField[T]) extractValid(s string) (T, bool) {
 	s = strings.TrimSpace(s)
@@ -305,13 +305,22 @@ func (f *NumericField[T]) runeTyped(ch rune) bool {
 			return false
 		}
 		if text := strings.TrimSpace(string(f.RunesIfPasted([]rune{ch}))); text != "-" && text != "+" {
-			if _, err := f.extract(text); err != nil || f.wouldExceedMax(string(ch)) {
+			if _, err := f.extract(withDigit(text)); err != nil || f.wouldExceedMax(string(ch)) {
 				Beep()
 				return false
 			}
 		}
 	}
 	return f.DefaultRuneTyped(ch)
+}
+
+// withDigit returns the text with a zero appended if it holds no digit, so that the start of a number, such as a decimal
+// point by itself, parses as the number its next digit would make of it.
+func withDigit(text string) string {
+	if text == "" || strings.ContainsAny(text, "0123456789") {
+		return text
+	}
+	return text + "0"
 }
 
 // refuseAboveMax has the field refuse, with a beep, typed or pasted text that would put its value above the maximum,

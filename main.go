@@ -20,11 +20,11 @@ import (
 	"github.com/richardwilkes/gcs/v5/runmode"
 	"github.com/richardwilkes/gcs/v5/ux"
 	_ "github.com/richardwilkes/gcs/v5/ux/calculators" // Installs the calculators dockable
-	"github.com/richardwilkes/toolbox/v2/i18n"
-	"github.com/richardwilkes/toolbox/v2/xflag"
-	"github.com/richardwilkes/toolbox/v2/xos"
-	"github.com/richardwilkes/toolbox/v2/xslog"
-	"github.com/richardwilkes/toolbox/v2/xterm"
+	"github.com/richardwilkes/toolbox/v3/i18n"
+	"github.com/richardwilkes/toolbox/v3/xflag"
+	"github.com/richardwilkes/toolbox/v3/xos"
+	"github.com/richardwilkes/toolbox/v3/xslog"
+	"github.com/richardwilkes/toolbox/v3/xterm"
 	"github.com/richardwilkes/unison"
 )
 
@@ -73,7 +73,7 @@ func main() {
 
 	xflag.AddVersionFlags()
 
-	xflag.Parse()
+	xos.ExitIfErr(xflag.Parse())
 	fileList := flag.Args()
 
 	ux.PathToLog = logCfg.RotatorCfg.Path

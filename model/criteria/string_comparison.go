@@ -12,7 +12,7 @@ package criteria
 import (
 	"strings"
 
-	"github.com/richardwilkes/toolbox/v2/i18n"
+	"github.com/richardwilkes/toolbox/v3/i18n"
 )
 
 // Describe returns a description of this StringComparison using a qualifier.
