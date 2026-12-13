@@ -50,6 +50,7 @@ type overlayResult struct {
 	file       overlayFile
 	id         tid.TID
 	name       string
+	detail     string
 	itemKind   string // What the item is, such as "Trait"; empty for a file
 	breadcrumb string // The names of the containers above an item, from the top down
 	text       string // What a query is matched against, lowercased
@@ -267,7 +268,7 @@ func (ix *overlayIndex) search(query, kindKey string, source *gurps.LibrarySourc
 				rank = 2 + fuzzyRank
 			}
 			results = append(results, &overlayResult{
-				file: *file, id: item.id, name: item.name, itemKind: item.kind, breadcrumb: item.breadcrumb,
+				file: *file, id: item.id, name: item.name, itemKind: item.kind, detail: item.detail, breadcrumb: item.breadcrumb,
 				text: item.text, rank: rank,
 			})
 		}
