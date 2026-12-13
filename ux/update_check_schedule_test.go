@@ -16,7 +16,6 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/updatecheck"
 	"github.com/richardwilkes/gcs/v5/ux/uxtest"
 	"github.com/richardwilkes/toolbox/v2/check"
-	"github.com/richardwilkes/toolbox/v2/xos"
 )
 
 // recordedTick is one request the periodicCheck made of its scheduler.
@@ -183,7 +182,7 @@ func TestAppUpdateCheckFrequencyForDevelopmentBuilds(t *testing.T) {
 	c := check.New(t)
 	gs, _ := prepareUpdateCheckSettings(t)
 
-	uxtest.SwapForTest(t, &xos.AppVersion, "0.0")
+	uxtest.SwapForTest(t, &currentAppBuildRevision, func() string { return "" })
 	for option, want := range map[updatecheck.Option]updatecheck.Option{
 		updatecheck.Never:    updatecheck.Never,
 		updatecheck.AtLaunch: updatecheck.AtLaunch,
@@ -194,7 +193,7 @@ func TestAppUpdateCheckFrequencyForDevelopmentBuilds(t *testing.T) {
 		c.Equal(want, appUpdateCheckFrequency(), "development build with %s", option.Key())
 	}
 
-	xos.AppVersion = "5.99.0"
+	currentAppBuildRevision = func() string { return "abcdef0" }
 	for _, option := range updatecheck.Options {
 		gs.AppUpdateCheck = option
 		c.Equal(option, appUpdateCheckFrequency(), "release build with %s", option.Key())

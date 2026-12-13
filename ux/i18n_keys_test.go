@@ -14,6 +14,7 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -60,7 +61,7 @@ func TestI18nTextArgsAreLiterals(t *testing.T) {
 
 // walkModuleSources parses every Go file of the module, test files included, and hands each to fn with the file set it
 // was parsed into and its path relative to the module root. Directories whose names begin with a dot and testdata
-// directories are skipped.
+// directories and nested modules are skipped.
 func walkModuleSources(c check.Checker, fn func(fileSet *token.FileSet, rel string, file *ast.File)) {
 	root, err := filepath.Abs("..")
 	c.NoError(err, "the module root must be locatable")
@@ -73,6 +74,11 @@ func walkModuleSources(c check.Checker, fn func(fileSet *token.FileSet, rel stri
 			// Skip anything that isn't our own source.
 			if name := d.Name(); path != root && (strings.HasPrefix(name, ".") || name == "testdata") {
 				return fs.SkipDir
+			}
+			if path != root {
+				if _, statErr := os.Stat(filepath.Join(path, "go.mod")); statErr == nil {
+					return fs.SkipDir
+				}
 			}
 			return nil
 		}

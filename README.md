@@ -11,7 +11,8 @@ characters for the [GURPS Fourth Edition](http://www.sjgames.com/gurps) roleplay
 GCS relies on another project of mine, [Unison](https://github.com/richardwilkes/unison),
 for the UI and OS integration. The [prerequisites](https://github.com/richardwilkes/unison/blob/main/README.md) are
 therefore the same as for that project. Once you have the prerequistes, you can build GCS by running the build script:
-`./build.sh`. Add a `-h` to see available options.
+`./build.sh`. Add a `-h` to see available options. This branch uses a Unison submodule; after cloning, run
+`git submodule update --init --recursive` before building.
 
 ## Supporting GCS
 

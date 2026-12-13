@@ -62,26 +62,22 @@ Follow the instructions below to download and install GCS for your operating sys
 
 ## Updating GCS
 
-By default, GCS checks for a new version each time it launches. You can change how often it checks (at launch, hourly,
-daily, or never) with the **Check for GCS Updates** option in [General Settings](General%20Settings), and you can check
-at any time with **Help > Check for GCS updates**.
+This test build checks [gcs-down](https://gcs-down.putput.download/) for newer test builds. First select **Help > Check
+for GCS updates** and enter the download site's username and password. GCS saves them on this computer in a local
+credentials file, so scheduled checks can run without asking again. The password is stored as plain text in that file.
 
-When a new version is available:
+After signing in, GCS checks at launch by default. Change the schedule with **Check for GCS Updates** in [General
+Settings](General%20Settings), or check at any time with **Help > Check for GCS updates**. The update site must list
+both the running build and the newer build so GCS can establish their order.
 
-1. A pulsing **Software Update Available** button appears in the [Library Explorer](Library%20Explorer) toolbar. The
-   update window also opens on its own when the check GCS makes at launch finds a release it hasn't shown you before.
-2. Select the button to open the update window, which shows the **release notes** for the new version.
-3. Select **Install & Restart**. GCS downloads the release for your system and verifies it, with a progress window
-   whose **Cancel** button stops the update. It then quits, installs the new version over the copy you're running, and
-   restarts.
+When a newer build is available, the **Software Update Available** button appears in the [Library
+Explorer](Library%20Explorer). Open it and select **Install & Restart**. GCS downloads the build for your system and
+checks it against the site's SHA-256 checksum before installing it. A checksum from the same site checks transfer
+integrity; it does not independently verify who published the build.
 
-If GCS can't update itself (for example, because it was installed by Homebrew or a Linux package manager, is running
-from the disk image, or is in a folder it can't write to), the window explains why and offers **Download Page**
-instead. Select it to open the [GURPS Character Sheet website](https://gurpscharactersheet.com/), then follow the
-installation steps above to install the new version by hand.
-
-The window's **Sponsor GCS** button opens the page where you can sponsor GCS development. The window stays open, so you
-can still install the update afterward. See [Supporting GCS](Supporting%20GCS) for what sponsorship involves.
+If the installation cannot be updated automatically, the window explains why and offers **Download Page**. Open it
+to download and install a build by hand. A macOS application bundle updated with a test executable is signed locally
+with an ad hoc signature.
 
 Updating GCS does **not** affect your existing libraries or character sheets. They remain on your computer and will be
 available after the update.

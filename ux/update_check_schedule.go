@@ -14,9 +14,7 @@ import (
 
 	"github.com/richardwilkes/gcs/v5/model/gurps"
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/updatecheck"
-	"github.com/richardwilkes/toolbox/v2/xos"
 	"github.com/richardwilkes/unison"
-	"github.com/richardwilkes/unison/updater"
 )
 
 // periodicCheck repeats work on the UI thread at the interval an update-check setting asks for, and runs it at once
@@ -97,7 +95,7 @@ var (
 // the repeating options are treated as checking only at launch.
 func appUpdateCheckFrequency() updatecheck.Option {
 	opt := gurps.GlobalSettings().General.AppUpdateCheck
-	if opt.Interval() > 0 && updater.IsDevVersion(xos.AppVersion) {
+	if opt.Interval() > 0 && currentAppBuildRevision() == "" {
 		return updatecheck.AtLaunch
 	}
 	return opt

@@ -16,8 +16,6 @@ import (
 	"github.com/richardwilkes/gcs/v5/model/gurps/enums/updatecheck"
 	"github.com/richardwilkes/gcs/v5/ux/svg"
 	"github.com/richardwilkes/toolbox/v2/geom"
-	"github.com/richardwilkes/toolbox/v2/xos"
-	"github.com/richardwilkes/toolbox/v2/xstrings"
 	"github.com/richardwilkes/unison"
 	"github.com/richardwilkes/unison/updater"
 )
@@ -49,21 +47,17 @@ func appUpdater() *updater.Updater {
 
 func appUpdaterConfig() *updater.Config {
 	return &updater.Config{
-		AppName:         appUpdateName,
-		CmdName:         appUpdateCmdName,
-		BundleName:      appUpdateBundleName,
-		Version:         xos.AppVersion,
-		HomebrewCask:    appUpdateCmdName,
-		GitHubOwner:     "richardwilkes",
-		GitHubRepo:      appUpdateCmdName,
-		DownloadPageURL: "https://" + WebSiteDomain,
-		SponsorURL:      sponsorURL,
-		HandoffPort:     handoffPort,
-		SkipRelease: func(version, _ string) bool {
-			// Don't bother showing changes from before 5.0.0, since those were the Java version
-			return xstrings.NaturalLess(version, "5.0.0", true)
-		},
-		FormatVersion:      filterVersion,
+		AppName:            appUpdateName,
+		CmdName:            appUpdateCmdName,
+		BundleName:         appUpdateBundleName,
+		Version:            currentAppBuildRevision(),
+		HTTPClient:         appUpdateHTTPClient,
+		FetchReleases:      fetchTestBuilds,
+		VerifyExecutable:   verifyUpdateExecutable,
+		Standalone:         true,
+		HomebrewCask:       appUpdateCmdName,
+		DownloadPageURL:    appUpdateSite,
+		HandoffPort:        handoffPort,
 		LastSeenVersion:    func() string { return gurps.GlobalSettings().LastSeenGCSVersion },
 		SetLastSeenVersion: func(version string) { gurps.GlobalSettings().LastSeenGCSVersion = version },
 		ChecksDisabled: func() bool {
@@ -82,13 +76,20 @@ func appUpdaterConfig() *updater.Config {
 // CheckForAppUpdates starts a visible check for application updates: the state shows a check under way, and a release
 // not yet shown opens the notification dialog, as does any release found when alwaysNotify is set.
 func CheckForAppUpdates(alwaysNotify bool) {
+	if !haveUpdateCredentials() {
+		if !alwaysNotify || !askUpdateCredentials() {
+			return
+		}
+	}
 	appUpdater().Check(alwaysNotify)
 }
 
 // checkForAppUpdatesQuietly checks for application updates for the repeating schedule. It never opens the dialog, and a
 // failed check leaves what is known in place.
 func checkForAppUpdatesQuietly() {
-	appUpdater().CheckQuietly()
+	if haveUpdateCredentials() {
+		appUpdater().CheckQuietly()
+	}
 }
 
 // NotifyOfAppUpdate notifies the user of the available update.

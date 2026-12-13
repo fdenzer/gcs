@@ -1,0 +1,3 @@
+[submodule "third_party/unison"]
+	path = third_party/unison
+	url = https://github.com/fdenzer/unison.git
