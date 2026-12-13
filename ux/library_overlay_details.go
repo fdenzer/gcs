@@ -45,7 +45,11 @@ func (f *overlayCellFactory) CreateCell(_ unison.Paneler, element any, _ int, fo
 		Bottom: unison.StdVSpacing,
 		Right:  unison.StdHSpacing,
 	}))
-	name := newFittedLabel(result.name, false)
+	nameText := result.name
+	if result.detail != "" {
+		nameText += " — " + result.detail
+	}
+	name := newFittedLabel(nameText, false)
 	name.OnBackgroundInk = foreground
 	name.SetLayoutData(&unison.FlexLayoutData{HAlign: align.Fill, HGrab: true, MinSize: geom.NewSize(20, 0)})
 	cell.AddChild(name)

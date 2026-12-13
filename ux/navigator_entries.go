@@ -22,6 +22,7 @@ type navigatorSearchEntry struct {
 	id         tid.TID
 	name       string
 	kind       string
+	detail     string
 	breadcrumb string
 	text       string
 }
@@ -39,6 +40,7 @@ func prepareNavigatorEntriesWith[T gurps.Node[T]](data []T, entries *[]navigator
 	walk = func(nodes []T, breadcrumb string) {
 		for _, node := range nodes {
 			name := label(node)
+			detail := ""
 			parts := []string{name}
 			if notes, ok := any(node).(interface{ LocalNotesWithReplacements() string }); ok {
 				parts = append(parts, notes.LocalNotesWithReplacements())
@@ -56,7 +58,10 @@ func prepareNavigatorEntriesWith[T gurps.Node[T]](data []T, entries *[]navigator
 			case *gurps.EquipmentModifier:
 				parts = append(parts, one.PageRef)
 			case *gurps.Skill:
-				parts = append(parts, one.PageRef)
+				if one.IsTechnique() {
+					detail = one.ModifierNotes()
+				}
+				parts = append(parts, one.PageRef, detail)
 			case *gurps.Spell:
 				parts = append(parts, one.PageRef)
 			case *gurps.Note:
@@ -67,7 +72,7 @@ func prepareNavigatorEntriesWith[T gurps.Node[T]](data []T, entries *[]navigator
 			content.WriteByte('\n')
 			if entries != nil {
 				*entries = append(*entries, navigatorSearchEntry{
-					id: node.ID(), name: name, kind: node.Kind(), breadcrumb: breadcrumb, text: text,
+					id: node.ID(), name: name, kind: node.Kind(), detail: detail, breadcrumb: breadcrumb, text: text,
 				})
 			}
 			next := name

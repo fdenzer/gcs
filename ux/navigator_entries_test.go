@@ -109,3 +109,29 @@ func TestOverlayIndexCapsResults(t *testing.T) {
 	c.Equal(maxOverlayResults, len(results))
 	c.Equal(maxOverlayResults+50, total, "the total counts what was cut off")
 }
+
+func TestOverlayFindsTechniqueDefault(t *testing.T) {
+	RegisterKnownFileTypes()
+	c := check.New(t)
+	lib := newTestLibrary(t)
+	broad := gurps.NewTechnique(nil, nil, "Broadsword")
+	broad.Name = "Dual-Weapon Attack"
+	short := gurps.NewTechnique(nil, nil, "Shortsword")
+	short.Name = broad.Name
+	fileName := "skills" + gurps.SkillsExt
+	c.NoError(gurps.SaveSkills([]*gurps.Skill{broad, short}, filepath.Join(lib.Path(false), fileName)))
+	file := newTestOverlayFile(lib, fileName, gurps.ListFilterKeyForExtension(gurps.SkillsExt), "Skills")
+	ix := &overlayIndex{files: []overlayFile{file}}
+	ix.items = buildOverlayIndex(ix.files, nil, func() bool { return false })
+	results, _ := ix.search("dual weapon shortsword", overlayKindAll, nil)
+	c.Equal(1, len(results))
+	if len(results) == 1 {
+		c.Equal(short.ID(), results[0].id)
+		c.True(strings.Contains(results[0].detail, "Shortsword"), results[0].detail)
+	}
+	results, _ = ix.search("dual weapon", overlayKindAll, nil)
+	c.Equal(2, len(results))
+	if len(results) == 2 {
+		c.True(results[0].detail != results[1].detail)
+	}
+}
